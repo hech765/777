@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>777 — Generative Visual Showcase (#0–#23)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>777 — Master Design Index (#0–#23)</h1>
+        <p>24 generative WebGL, Canvas 2D, and ASCII animations numbered #0 through #23.</p>
+      </div>
+      <div class="header-actions">
+        <button id="prev-btn" type="button" class="btn">← Prev</button>
+        <button id="next-btn" type="button" class="btn">Next →</button>
+        <button id="toggle-grid-btn" type="button" class="btn btn-primary">Grid Overview (All 24)</button>
+      </div>
+    </header>
+
+    <div id="filter-bar" class="filter-bar"></div>
+    <nav id="tab-strip" class="tab-strip" aria-label="Numbered designs 0 to 23"></nav>
+
+    <section id="stage-view" class="stage-view">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span id="stage-badge" class="badge-num">#0</span>
+            <span id="stage-title" class="title-truncate"></span>
+          </div>
+          <span id="stage-creator" class="mono-muted"></span>
+        </div>
+
+        <div id="song-bar" class="song-bar hidden"></div>
+
+        <div class="stage-backdrop">
+          <div id="frame-shell" class="frame-shell aspect-4-3">
+            <canvas id="webgl-canvas" class="stage-layer hidden"></canvas>
+            <canvas id="hud-canvas" class="stage-layer hidden"></canvas>
+            <canvas id="liebespaar-canvas" width="720" height="744" class="stage-layer hidden"></canvas>
+            <video id="media-video" autoplay loop muted playsinline class="stage-layer stage-video hidden"></video>
+
+            <div id="fractal-hud" class="fractal-hud hidden">
+              <div class="hud-top">
+                <div class="hud-pill">
+                  <div class="hud-row"><span class="hud-dim">DEPTH</span><span id="frac-depth" class="hud-cyan">2^1.4</span></div>
+                  <div class="hud-row"><span class="hud-dim">ITER</span><span class="hud-cyan">220</span></div>
+                </div>
+                <div class="hud-toggle">
+                  <span class="hud-on">2D</span>
+                  <span>3D</span>
+                </div>
+              </div>
+              <div class="hud-dock">
+                <span>WONDERS</span>
+                <span>LOOKS</span>
+                <span>LENS</span>
+                <span>HUNT</span>
+                <span>360°</span>
+                <span class="hud-cyan">SOUND</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-foot">
+          <span id="stage-motion-note">30 fps live preview · pauses when hidden</span>
+          <div class="header-actions">
+            <button id="replay-btn" type="button" class="btn btn-sm hidden">Replay Animation</button>
+            <button id="pause-btn" type="button" class="btn btn-sm">Pause Preview</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card aside">
+        <div>
+          <div class="header-actions" style="margin-bottom: 6px;">
+            <span id="detail-num-pill" class="badge-num">#0</span>
+            <span id="detail-group-pill" class="badge-group">Originals</span>
+          </div>
+          <h2 id="detail-heading"></h2>
+          <p id="detail-summary" style="margin-top: 6px; margin-bottom: 0;"></p>
+        </div>
+
+        <div>
+          <div class="aside-label">Palette</div>
+          <div id="detail-swatches" class="swatches"></div>
+        </div>
+
+        <div>
+          <div class="aside-label">Technique &amp; Typography</div>
+          <p id="detail-type" style="margin: 0;"></p>
+        </div>
+
+        <div>
+          <div class="aside-label">Key Visual Motifs</div>
+          <ul id="detail-motifs" class="motifs"></ul>
+        </div>
+
+        <div id="detail-run-wrap" class="hidden">
+          <div class="aside-label">Local Run Command</div>
+          <pre id="detail-run" class="run-pre"></pre>
+        </div>
+
+        <div class="aside-meta">
+          <div>Source: <span id="detail-source"></span></div>
+          <div id="detail-license"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="grid-view" class="grid-view hidden"></section>
+  </div>
+
+  <script src="./engines/shaders.js"></script>
+  <script src="./engines/canvas2d.js"></script>
+  <script src="./engines/liebespaar.js"></script>
+  <script src="./engines/ascii-verse.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
