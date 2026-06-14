@@ -1,0 +1,146 @@
+(function () {
+  window.Showcase777 = window.Showcase777 || {};
+  const ASCII_SONGS = [
+    { id: 0, name: "Alison", c1: [0.96, 0.45, 0.71], c2: [0.98, 0.75, 0.35], c3: [0.45, 0.72, 0.98] },
+    { id: 1, name: "When the Sun Hits", c1: [1.0, 0.94, 0.6], c2: [0.98, 0.58, 0.12], c3: [0.92, 0.22, 0.16] },
+    { id: 2, name: "Souvlaki Space Station", c1: [0.51, 0.55, 0.98], c2: [0.76, 0.48, 0.98], c3: [0.14, 0.85, 0.94] },
+    { id: 3, name: "Machine Gun", c1: [0.18, 0.84, 0.75], c2: [0.35, 0.62, 0.96], c3: [0.82, 0.88, 0.96] },
+    { id: 4, name: "40 Days", c1: [0.98, 0.58, 0.24], c2: [0.96, 0.26, 0.42], c3: [0.99, 0.88, 0.32] },
+    { id: 5, name: "Sing", c1: [0.4, 0.92, 0.96], c2: [0.66, 0.55, 0.98], c3: [0.42, 0.92, 0.72] },
+    { id: 6, name: "Dagger", c1: [0.92, 0.9, 0.86], c2: [0.58, 0.54, 0.5], c3: [0.85, 0.48, 0.12] }
+  ];
+  window.Showcase777.ASCII_SONGS = ASCII_SONGS;
+
+  window.Showcase777.createWebGLEngine = function (glCanvas) {
+    const gl = glCanvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true });
+    let glPrograms = {};
+    let glReady = false;
+    if (gl) {
+      const atlasC = document.createElement('canvas');
+      atlasC.width = 512; atlasC.height = 32;
+      const aCtx = atlasC.getContext('2d');
+      aCtx.fillStyle = '#000000'; aCtx.fillRect(0, 0, 512, 32);
+      const ATLAS_CHARS = ' .,:;-=+*#%@08$M';
+      aCtx.font = 'bold 24px monospace'; aCtx.textAlign = 'center'; aCtx.textBaseline = 'middle'; aCtx.fillStyle = '#FFFFFF';
+      for (let i = 0; i < 16; i++) aCtx.fillText(ATLAS_CHARS[i], i * 32 + 16, 17);
+      const atlasTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasC);
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const VS = `attribute vec2 a_pos; varying vec2 v_uv; void main() { v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+      const FS_0 = `
+        precision highp float;
+        varying vec2 v_uv;
+        uniform float u_time;
+        uniform vec2 u_res;
+        uniform sampler2D u_atlas;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+
+        float sdCapsule(vec2 p, vec2 a, vec2 b, float r) {
+          vec2 pa = p - a, ba = b - a;
+          float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+          return length(pa - ba * h) - r;
+        }
+
+        void main() {
+          vec2 uv = v_uv;
+          vec2 grid = vec2(104.0, 68.0);
+          vec2 cell = floor(uv * grid);
+          vec2 cellUv = fract(uv * grid);
+          vec2 p = (cell + 0.5) / grid;
+          float aspect = u_res.x / max(u_res.y, 1.0);
+          p = vec2((p.x - 0.5) * aspect, p.y * 0.94 + 0.03);
+
+          float breath = sin(u_time * 1.35);
+          float tilt = breath * 0.015;
+
+          // Left figure (rose-pink silhouette, leaning right)
+          float dHeadL = length((p - vec2(-0.11 + tilt, 0.64)) * vec2(1.4, 1.15)) - 0.13;
+          float dBodyL = sdCapsule(p, vec2(-0.14, 0.12), vec2(-0.07 + tilt, 0.52), 0.17);
+          float dArmL  = sdCapsule(p, vec2(-0.05, 0.44), vec2(0.14, 0.47 + tilt), 0.065);
+          float dL = min(min(dHeadL, dBodyL), dArmL);
+
+          // Right figure (cobalt-blue silhouette, leaning in gently)
+          float dHeadR = length((p - vec2(0.13 - tilt, 0.70)) * vec2(1.4, 1.15)) - 0.13;
+          float dBodyR = sdCapsule(p, vec2(0.16, 0.12), vec2(0.09 - tilt, 0.56), 0.17);
+          float dArmR  = sdCapsule(p, vec2(0.06, 0.42), vec2(-0.12, 0.45 - tilt), 0.065);
+          float dR = min(min(dHeadR, dBodyR), dArmR);
+
+          float valL = smoothstep(0.10, -0.14, dL);
+          float valR = smoothstep(0.10, -0.14, dR);
+
+          // Rim & grain shimmer
+          float shimmer = (hash(cell + floor(u_time * 8.0) * 0.01) - 0.5) * 0.14;
+          float bgDust = smoothstep(0.92, 1.0, hash(cell)) * 0.24;
+          float density = clamp(max(valL, valR) + shimmer * max(valL, valR) + bgDust, 0.0, 0.99);
+
+          float charIdx = floor(density * 14.0) + 1.0;
+          if (density < 0.08) charIdx = 0.0;
+          vec2 aUv = vec2((charIdx + cellUv.x) / 16.0, 1.0 - cellUv.y);
+          float glyph = texture2D(u_atlas, aUv).r;
+
+          vec3 pink = vec3(1.0, 0.30, 0.55) * (0.85 + 0.25 * breath);
+          vec3 blue = vec3(0.24, 0.51, 0.98) * (0.85 - 0.25 * breath);
+          float mixFactor = valR / (valL + valR + 0.0001);
+          vec3 col = mix(pink, blue, mixFactor) * (0.28 + density * 0.92);
+          if (max(valL, valR) < 0.08) col = vec3(0.32, 0.36, 0.44);
+
+          vec3 finalCol = mix(vec3(0.02, 0.02, 0.03), col, glyph);
+          gl_FragColor = vec4(finalCol, 1.0);
+        }
+      `;
+      function compileShader(type, src) {
+        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+      }
+      function buildProgram(fsSrc) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, VS));
+        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(p);
+        return {
+          prog: p, pos: gl.getAttribLocation(p, 'a_pos'),
+          uTime: gl.getUniformLocation(p, 'u_time'), uRes: gl.getUniformLocation(p, 'u_res'),
+          uAtlas: gl.getUniformLocation(p, 'u_atlas'), uSong: gl.getUniformLocation(p, 'u_song'),
+          uC1: gl.getUniformLocation(p, 'u_c1'), uC2: gl.getUniformLocation(p, 'u_c2'), uC3: gl.getUniformLocation(p, 'u_c3'),
+        };
+      }
+      try {
+        glPrograms[0] = buildProgram(FS_0);
+        glReady = true;
+      } catch { glReady = false; }
+    }
+    return {
+      isReady: () => glReady,
+      render(id, w, h, t, songIdx) {
+        if (!glReady || !glPrograms[id]) return false;
+        if (glCanvas.width !== w || glCanvas.height !== h) { glCanvas.width = w; glCanvas.height = h; }
+        gl.viewport(0, 0, w, h);
+        const p = glPrograms[id];
+        gl.useProgram(p.prog);
+        gl.enableVertexAttribArray(p.pos);
+        gl.vertexAttribPointer(p.pos, 2, gl.FLOAT, false, 0, 0);
+        if (p.uTime) gl.uniform1f(p.uTime, t);
+        if (p.uRes) gl.uniform2f(p.uRes, w, h);
+        if (p.uAtlas) gl.uniform1i(p.uAtlas, 0);
+        if (id === 5) {
+          const s = ASCII_SONGS[songIdx] || ASCII_SONGS[0];
+          gl.uniform1f(p.uSong, s.id);
+          gl.uniform3f(p.uC1, s.c1[0], s.c1[1], s.c1[2]);
+          gl.uniform3f(p.uC2, s.c2[0], s.c2[1], s.c2[2]);
+          gl.uniform3f(p.uC3, s.c3[0], s.c3[1], s.c3[2]);
+        }
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        return true;
+      }
+    };
+  };
+})();
