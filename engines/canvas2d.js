@@ -108,7 +108,53 @@
     hCtx.drawImage(getLedMask(w, h), 0, 0);
   }
 
+  function drawMosaicStudy(hCtx, w, h, t) {
+    hCtx.fillStyle = "#090704";
+    hCtx.fillRect(0, 0, w, h);
+    const cols = 56, rows = 44;
+    const cw = w / cols, ch = h / rows;
+    const aspect = w / Math.max(h, 1);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const nx = c / cols, ny = r / rows;
+        const dHalo = Math.hypot((nx - 0.5) * aspect, ny - 0.44);
+        let color = "#451A03", glyph = ".";
+        if (ny > 0.78) {
+          color = (c % 3 === 0) ? "#10B981" : (c % 4 === 0 ? "#EC4899" : (c % 5 === 0 ? "#3B82F6" : "#A855F7"));
+          glyph = (c + r) % 2 === 0 ? "#" : "0";
+        } else if (dHalo < 0.36 && ny > 0.16) {
+          if (nx < 0.49) {
+            const tile = ((Math.floor(c / 2) + Math.floor(r / 3)) % 2 === 0);
+            color = tile ? "#F5F5F4" : "#334155";
+            glyph = tile ? "#" : "@";
+          } else {
+            color = ((c * 3 + r) % 5 === 0) ? "#EC4899" : ((c + r) % 4 === 0 ? "#10B981" : ((c + r) % 3 === 0 ? "#3B82F6" : "#FACC15"));
+            glyph = "0";
+          }
+        } else if (dHalo < 0.50) {
+          color = ((c + r + Math.floor(t * 2.2)) % 5 === 0) ? "#FEF08A" : "#D97706";
+          glyph = MOSAIC_CHARS[(c + r) % MOSAIC_CHARS.length];
+        }
+        hCtx.drawImage(buildGlyphTile(glyph, color), c * cw, r * ch, cw, ch);
+      }
+    }
+    hCtx.save();
+    hCtx.globalCompositeOperation = "lighter";
+    for (let b = 0; b < 14; b++) {
+      const bx = w * (0.16 + ((b * 0.618 + t * 0.015) % 0.68));
+      const by = h * (0.12 + ((b * 0.382 - t * 0.02 + 10) % 0.66));
+      const rad = (6 + (b % 4) * 4) * (0.85 + 0.25 * Math.sin(t * 1.4 + b));
+      const bg = hCtx.createRadialGradient(bx, by, 0, bx, by, rad);
+      bg.addColorStop(0, "rgba(254, 240, 138, 0.28)");
+      bg.addColorStop(1, "rgba(234, 179, 8, 0)");
+      hCtx.fillStyle = bg;
+      hCtx.beginPath(); hCtx.arc(bx, by, rad, 0, Math.PI * 2); hCtx.fill();
+    }
+    hCtx.restore();
+  }
+
   window.Showcase777.drawOriginal2D = function (id, ctx, w, h, t) {
     if (id === 1) drawLedSeasons(ctx, w, h, t);
+    else if (id === 2) drawMosaicStudy(ctx, w, h, t);
       };
 })();
