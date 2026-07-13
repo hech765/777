@@ -153,8 +153,66 @@
     hCtx.restore();
   }
 
+  function drawLightPainting(hCtx, w, h, t) {
+    hCtx.fillStyle = "#050816";
+    hCtx.fillRect(0, 0, w, h);
+    const fg = hCtx.createRadialGradient(w * 0.14, h * 0.16, 0, w * 0.14, h * 0.16, w * 0.72);
+    fg.addColorStop(0, "rgba(217, 70, 239, 0.34)");
+    fg.addColorStop(0.5, "rgba(126, 34, 206, 0.12)");
+    fg.addColorStop(1, "rgba(5, 8, 22, 0)");
+    hCtx.fillStyle = fg; hCtx.fillRect(0, 0, w, h);
+    hCtx.save();
+    hCtx.globalCompositeOperation = "lighter";
+    const ribbons = [
+      { bloom: "rgba(255, 42, 75, 0.22)", mid: "rgba(255, 70, 95, 0.68)", core: "rgba(255, 235, 238, 0.95)", off: 0.0, amp: 0.28 },
+      { bloom: "rgba(255, 176, 32, 0.20)", mid: "rgba(255, 195, 65, 0.62)", core: "rgba(255, 248, 220, 0.95)", off: 1.4, amp: 0.24 },
+      { bloom: "rgba(41, 121, 255, 0.22)", mid: "rgba(65, 145, 255, 0.65)", core: "rgba(225, 240, 255, 0.95)", off: 2.9, amp: 0.30 },
+      { bloom: "rgba(16, 217, 138, 0.18)", mid: "rgba(40, 230, 155, 0.56)", core: "rgba(220, 255, 240, 0.92)", off: 4.3, amp: 0.21 }
+    ];
+    hCtx.lineCap = "round";
+    for (const rb of ribbons) {
+      hCtx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const u = i / 48;
+        const x = w * (0.08 + u * 0.84 + Math.sin(u * 4.5 + t * 0.8 + rb.off) * 0.11);
+        const y = h * (0.48 + Math.sin(u * 5.2 + t * 1.15 + rb.off) * rb.amp + Math.cos(u * 3.1 - t * 0.7) * 0.12);
+        if (i === 0) hCtx.moveTo(x, y); else hCtx.lineTo(x, y);
+      }
+      hCtx.strokeStyle = rb.bloom; hCtx.lineWidth = 22; hCtx.stroke();
+      hCtx.strokeStyle = rb.mid; hCtx.lineWidth = 7; hCtx.stroke();
+      hCtx.strokeStyle = rb.core; hCtx.lineWidth = 2; hCtx.stroke();
+      const fu = (t * 0.18 + rb.off * 0.1) % 1;
+      const fx = w * (0.08 + fu * 0.84 + Math.sin(fu * 4.5 + t * 0.8 + rb.off) * 0.11);
+      const fy = h * (0.48 + Math.sin(fu * 5.2 + t * 1.15 + rb.off) * rb.amp + Math.cos(fu * 3.1 - t * 0.7) * 0.12);
+      hCtx.strokeStyle = "rgba(255, 255, 255, 0.85)"; hCtx.lineWidth = 1.2;
+      hCtx.beginPath();
+      hCtx.moveTo(fx - 10, fy); hCtx.lineTo(fx + 10, fy);
+      hCtx.moveTo(fx, fy - 10); hCtx.lineTo(fx, fy + 10);
+      hCtx.stroke();
+    }
+    hCtx.restore();
+    const pat = hCtx.createPattern(grainTile, "repeat");
+    if (pat) { hCtx.fillStyle = pat; hCtx.fillRect(0, 0, w, h); }
+    const words = ["whipped", "the", "Christmas", "lights"];
+    const activeW = Math.floor(t * 1.7) % words.length;
+    hCtx.font = "600 16px system-ui, sans-serif";
+    let totalW = 28;
+    for (const wd of words) totalW += hCtx.measureText(wd + " ").width;
+    const px = 20, py = h - 54;
+    hCtx.fillStyle = "rgba(12, 12, 18, 0.78)";
+    hCtx.fillRect(px, py, totalW, 34);
+    let curX = px + 14;
+    hCtx.textAlign = "left";
+    words.forEach((wd, i) => {
+      hCtx.fillStyle = i === activeW ? "#F460B2" : "#F8FAFC";
+      hCtx.fillText(wd, curX, py + 23);
+      curX += hCtx.measureText(wd + " ").width;
+    });
+  }
+
   window.Showcase777.drawOriginal2D = function (id, ctx, w, h, t) {
     if (id === 1) drawLedSeasons(ctx, w, h, t);
     else if (id === 2) drawMosaicStudy(ctx, w, h, t);
-      };
+    else if (id === 3) drawLightPainting(ctx, w, h, t);
+  };
 })();
