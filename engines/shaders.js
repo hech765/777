@@ -98,6 +98,58 @@
           gl_FragColor = vec4(finalCol, 1.0);
         }
       `;
+      const FS_4 = `
+        precision highp float;
+        varying vec2 v_uv;
+        uniform float u_time;
+        uniform vec2 u_res;
+
+        void main() {
+          float aspect = u_res.x / u_res.y;
+          vec2 uv = (v_uv - 0.5) * vec2(aspect, 1.0);
+          float cycle = mod(u_time * 0.48, 12.0);
+          float zoom = pow(2.1, cycle);
+          vec2 center = vec2(-0.743643887037151, 0.131825904205330);
+          vec2 c = center + uv * (1.8 / zoom);
+
+          vec2 z = vec2(0.0);
+          float iter = 0.0;
+          const float MAX_IT = 220.0;
+          for (int i = 0; i < 220; i++) {
+            float x2 = z.x * z.x;
+            float y2 = z.y * z.y;
+            if (x2 + y2 > 64.0) break;
+            z = vec2(x2 - y2 + c.x, 2.0 * z.x * z.y + c.y);
+            iter += 1.0;
+          }
+
+          if (iter >= MAX_IT) {
+            gl_FragColor = vec4(0.035, 0.035, 0.045, 1.0);
+            return;
+          }
+
+          float logZn = log(dot(z, z)) * 0.5;
+          float nu = log(logZn / log(2.0)) / log(2.0);
+          float smoothIter = iter + 1.0 - nu;
+          float t = smoothIter * 0.065;
+
+          // zoomingfractal.com signature terracotta-peach, plum, olive-gold, cyan-gold palette
+          vec3 peach = vec3(0.906, 0.635, 0.565);
+          vec3 plum  = vec3(0.32, 0.18, 0.38);
+          vec3 olive = vec3(0.62, 0.58, 0.28);
+          vec3 cyan  = vec3(0.30, 0.78, 0.86);
+
+          float m = fract(t * 0.38);
+          vec3 col = m < 0.25 ? mix(peach, plum, m * 4.0)
+                   : m < 0.50 ? mix(plum, cyan, (m - 0.25) * 4.0)
+                   : m < 0.75 ? mix(cyan, olive, (m - 0.50) * 4.0)
+                   : mix(olive, peach, (m - 0.75) * 4.0);
+
+          float edge = smoothstep(0.0, 22.0, smoothIter);
+          col = mix(peach, col, edge);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
       function compileShader(type, src) {
         const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
       }
@@ -115,6 +167,7 @@
       }
       try {
         glPrograms[0] = buildProgram(FS_0);
+        glPrograms[4] = buildProgram(FS_4);
         glReady = true;
       } catch { glReady = false; }
     }
