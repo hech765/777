@@ -150,6 +150,64 @@
           gl_FragColor = vec4(col, 1.0);
         }
       `;
+      const FS_5 = `
+        precision highp float;
+        varying vec2 v_uv;
+        uniform float u_time;
+        uniform vec2 u_res;
+        uniform sampler2D u_atlas;
+        uniform float u_song;
+        uniform vec3 u_c1;
+        uniform vec3 u_c2;
+        uniform vec3 u_c3;
+
+        void main() {
+          vec2 grid = vec2(114.0, 62.0);
+          vec2 cell = floor(v_uv * grid);
+          vec2 cellUv = fract(v_uv * grid);
+          vec2 p = (cell + 0.5) / grid - 0.5;
+          p.x *= u_res.x / u_res.y;
+
+          float r = length(p);
+          float a = atan(p.y, p.x);
+          float v = 0.0;
+
+          if (u_song < 0.5) {
+            // Alison: drifting aurora silk
+            v = 0.5 + 0.5 * sin(p.x * 5.0 + cos(p.y * 4.5 + u_time * 1.1) + u_time * 1.3);
+          } else if (u_song < 1.5) {
+            // When the Sun Hits: radial solar flare
+            v = 0.5 + 0.5 * sin(r * 14.0 - u_time * 2.8 + sin(a * 6.0 + u_time * 0.9) * 1.2);
+          } else if (u_song < 2.5) {
+            // Souvlaki Space Station: polar dub-echo tunnel
+            v = 0.5 + 0.5 * sin(3.5 / (r + 0.12) - u_time * 2.4 + a * 3.0);
+          } else if (u_song < 3.5) {
+            // Machine Gun: submerged water interference
+            v = 0.5 + 0.5 * sin(p.x * 11.0 + u_time * 1.6) * cos(p.y * 10.0 - u_time * 1.4);
+          } else if (u_song < 4.5) {
+            // 40 Days: summer plasma swirl
+            v = 0.5 + 0.25 * sin(p.x * 8.0 + u_time * 2.1) + 0.25 * cos(p.y * 9.0 - u_time * 1.8 + r * 4.0);
+          } else if (u_song < 5.5) {
+            // Sing: hypnotic ambient waves
+            v = 0.5 + 0.5 * sin(p.y * 12.0 + sin(p.x * 6.0 + u_time) * 2.2 - u_time * 1.5);
+          } else {
+            // Dagger: quiet glowing ember
+            v = clamp(0.95 - r * 1.1, 0.0, 1.0) * (0.55 + 0.45 * sin(p.y * 12.0 + u_time * 1.8));
+          }
+
+          float charIdx = floor(clamp(v, 0.0, 0.99) * 15.0);
+          vec2 aUv = vec2((charIdx + cellUv.x) / 16.0, 1.0 - cellUv.y);
+          float glyph = texture2D(u_atlas, aUv).r;
+
+          float cm = fract(v * 1.8 + u_time * 0.12);
+          vec3 col = cm < 0.33 ? mix(u_c1, u_c2, cm * 3.0)
+                   : cm < 0.66 ? mix(u_c2, u_c3, (cm - 0.33) * 3.0)
+                   : mix(u_c3, u_c1, (cm - 0.66) * 3.0);
+          col *= (0.35 + v * 0.95);
+
+          gl_FragColor = vec4(mix(vec3(0.025, 0.028, 0.035), col, glyph), 1.0);
+        }
+      `;
       function compileShader(type, src) {
         const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
       }
@@ -168,6 +226,7 @@
       try {
         glPrograms[0] = buildProgram(FS_0);
         glPrograms[4] = buildProgram(FS_4);
+        glPrograms[5] = buildProgram(FS_5);
         glReady = true;
       } catch { glReady = false; }
     }
