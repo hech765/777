@@ -208,6 +208,70 @@
           gl_FragColor = vec4(mix(vec3(0.025, 0.028, 0.035), col, glyph), 1.0);
         }
       `;
+      const FS_6 = `
+        precision highp float;
+        varying vec2 v_uv;
+        uniform float u_time;
+        uniform vec2 u_res;
+
+        float latticeDist(vec3 p) {
+          vec3 q = mod(p + 1.5, 3.0) - 1.5;
+          // Cubic frame beams
+          float bx = length(q.yz) - 0.055;
+          float by = length(q.xz) - 0.055;
+          float bz = length(q.xy) - 0.055;
+          // Diagonal X-bracing trusses
+          float d1 = abs(q.x - q.y) * 0.707;
+          float d2 = abs(q.x + q.y) * 0.707;
+          float braceZ = min(max(d1, abs(q.z)) - 0.03, max(d2, abs(q.z)) - 0.03);
+          return min(min(bx, min(by, bz)), braceZ);
+        }
+
+        float nodeDist(vec3 p) {
+          vec3 q = mod(p + 1.5, 3.0) - 1.5;
+          return length(q) - 0.12;
+        }
+
+        void main() {
+          vec2 uv = (v_uv - 0.5) * vec2(u_res.x / u_res.y, 1.0);
+          vec3 ro = vec3(sin(u_time * 0.25) * 0.8 + 1.5, cos(u_time * 0.2) * 0.7 + 1.5, u_time * 2.1);
+          vec3 rd = normalize(vec3(uv.x + sin(u_time * 0.18) * 0.08, uv.y + cos(u_time * 0.14) * 0.06, 1.15));
+
+          float tDist = 0.0;
+          float glow = 0.0;
+          float hitNode = 0.0;
+          float hitFrame = 0.0;
+
+          for (int i = 0; i < 64; i++) {
+            vec3 pos = ro + rd * tDist;
+            float dn = nodeDist(pos);
+            float df = latticeDist(pos);
+            float d = min(dn, df);
+            glow += 0.016 / (0.045 + dn * dn * 14.0);
+            if (d < 0.012) {
+              if (dn <= df) hitNode = 1.0;
+              else hitFrame = 1.0;
+              break;
+            }
+            tDist += max(0.035, d * 0.85);
+            if (tDist > 26.0) break;
+          }
+
+          vec3 fogCol = vec3(0.055, 0.082, 0.106); // #0E151B slate-navy
+          vec3 trussCol = vec3(0.11, 0.14, 0.17);
+          vec3 cyanNode = vec3(0.72, 0.95, 1.0);
+
+          float fogFactor = 1.0 - exp(-tDist * 0.085);
+          vec3 col = fogCol;
+          if (hitNode > 0.5) col = vec3(0.95, 0.99, 1.0);
+          else if (hitFrame > 0.5) col = mix(trussCol, fogCol, fogFactor);
+
+          col += cyanNode * clamp(glow * 0.68, 0.0, 1.3);
+          col = mix(col, fogCol, clamp(fogFactor * 0.82, 0.0, 0.92));
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
       function compileShader(type, src) {
         const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
       }
@@ -227,6 +291,7 @@
         glPrograms[0] = buildProgram(FS_0);
         glPrograms[4] = buildProgram(FS_4);
         glPrograms[5] = buildProgram(FS_5);
+        glPrograms[6] = buildProgram(FS_6);
         glReady = true;
       } catch { glReady = false; }
     }
