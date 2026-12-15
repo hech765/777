@@ -340,18 +340,19 @@
 
   const kineticSeeds = (function () {
     const rng = makeRng(777);
-    return Array.from({ length: 56 }, () => ({
+    return Array.from({ length: 72 }, () => ({
       x0: rng() * 112,
       y0: rng() * 70,
-      vx: 2.2 + rng() * 4.5,
-      vy: -(1.4 + rng() * 3.2),
+      vx: 2.8 + rng() * 5.2,
+      vy: -(1.8 + rng() * 3.8),
       phase: rng() * Math.PI * 2,
-      kind: Math.floor(rng() * 4),
+      amp: 2.5 + rng() * 5.5,
+      kind: Math.floor(rng() * 5),
     }));
   })();
 
   window.Showcase777.drawSouvlakiKineticFrame = function (ctx, w, h, time) {
-    ctx.fillStyle = "#060608";
+    ctx.fillStyle = "#06050a";
     ctx.fillRect(0, 0, w, h);
     if (!souvlakiState.ready) return;
     const cols = 112, rows = 70, sub = souvlakiState.sub;
@@ -360,24 +361,33 @@
     const t = ((time % DURATION) + DURATION) % DURATION;
     const TAU = Math.PI * 2;
     const br = 0.5 - 0.5 * Math.cos((TAU * 4 * t) / DURATION);
-    const swayX = 3.2 * Math.sin(t * 1.05);
-    const swayY = 2.2 * Math.cos(t * 0.85);
-    const sc = 1 + 0.018 * br;
-    const lp = 0.14 * Math.sin((TAU * 2 * t) / DURATION);
+    const swayX = 4.5 * Math.sin(t * 1.35);
+    const swayY = 3.2 * Math.cos(t * 1.05);
+    const sc = 1 + 0.032 * Math.sin(t * 1.9) + 0.015 * br;
     const tw = souvlakiState.w, th = souvlakiState.h;
     const cx0 = 0.48 * tw, cy0 = 0.54 * th;
     const pivX = 0.68 * tw, pivY = 0.86 * th;
-    const gOff = (Math.floor(t * 14) % 24) * cols * rows;
+    const gOff = (Math.floor(t * 16) % 24) * cols * rows;
     const topIdx = RAMP_TV.length - 1;
     const cw = w / cols, ch = h / rows;
     const sCols = cols * sub;
     const invSubArea = 1 / (sub * sub);
-    const sampleBuf = [0, 0, 0, 0, 0];
+    const sampleBuf = [0, 0, 0];
+    const splitBufR = [0, 0, 0];
+    const splitBufB = [0, 0, 0];
 
-    // Traveling scan-echo band and caption spotlight
-    const scanRow = ((t * 18) % (rows + 18)) - 9;
-    const spotCol = ((t * 20) % 76) - 10;
-    const introProg = Math.min(1, t / 0.85);
+    // Psychedelic scan wave & caption spotlight
+    const scanRow = ((t * 22) % (rows + 18)) - 9;
+    const spotCol = ((t * 26) % 76) - 10;
+    const introProg = Math.min(1, t / 0.55);
+
+    // 4-stop Souvlaki psychedelic palette (rose, amber, teal, indigo)
+    const pal = [
+      [0.96, 0.45, 0.71],
+      [0.98, 0.75, 0.24],
+      [0.18, 0.86, 0.76],
+      [0.52, 0.54, 0.98],
+    ];
 
     ctx.font = `bold ${Math.max(7, Math.round(ch * 0.94))}px monospace`;
     ctx.textAlign = "center";
@@ -386,105 +396,128 @@
 
     for (let j = 0; j < rows; j++) {
       const scanDist = Math.abs(j - scanRow);
-      const inBand = scanDist < 4.5;
-      const bandStrength = inBand ? (1 - scanDist / 4.5) : 0;
-      const rowWave = Math.sin(j * 0.28 - t * 3.4) * (1.2 + 3.8 * bandStrength);
+      const bandStrength = scanDist < 5.5 ? (1 - scanDist / 5.5) : 0;
+      const ny = j / rows - 0.48;
 
       for (let i = 0; i < cols; i++) {
-        // Diagonal materialization wave during opening 2s
         const diag = (i / cols) * 0.55 + (j / rows) * 0.45;
-        const lock = Math.min(1, Math.max(0, (introProg * 1.28 - diag) * 4.5));
+        const lock = Math.min(1, Math.max(0, (introProg * 1.35 - diag) * 5.0));
         if (lock <= 0.02) continue;
 
-        let rr = 0, gg = 0, bb = 0, wm = 0, cm = 0;
+        const nx = i / cols - 0.50;
+        const rad = Math.hypot(nx * 1.15, ny);
+        const polarAng = Math.atan2(ny, nx);
+
+        // Liquid dream-pop displacement + swirling polar ripple
+        const liqX = Math.sin(j * 0.21 + t * 2.8 + Math.cos(i * 0.13 - t * 1.8)) * 3.8;
+        const liqY = Math.cos(i * 0.19 - t * 2.4 + Math.sin(j * 0.16 + t * 2.1)) * 3.0;
+        const splitX = 2.6 * Math.sin(t * 1.7 + j * 0.11) + bandStrength * 4.5;
+        const splitY = 1.6 * Math.cos(t * 1.3 + i * 0.09);
+
+        let rr = 0, gg = 0, bb = 0;
         let pR = 0, pG = 0, pB = 0, pLum = 0;
         for (let sj = 0; sj < sub; sj++) {
           const sr = j * sub + sj;
           for (let si = 0; si < sub; si++) {
             const pIdx = sr * sCols + (i * sub + si);
             const hm = souvlakiState.headMask[pIdx];
-            let ux = cx0 + (souvlakiState.X[pIdx] - cx0) / sc + swayX * (0.4 + 0.9 * hm) + rowWave;
-            let uy = cy0 + (souvlakiState.Y[pIdx] - cy0) / sc + swayY * (0.4 + 0.8 * hm);
-            const ang = -0.024 * Math.sin(t * 1.4) * hm;
+            let ux = cx0 + (souvlakiState.X[pIdx] - cx0) / sc + swayX * (0.45 + 0.9 * hm) + liqX * (0.85 - 0.35 * hm);
+            let uy = cy0 + (souvlakiState.Y[pIdx] - cy0) / sc + swayY * (0.45 + 0.8 * hm) + liqY * (0.85 - 0.35 * hm);
+            const ang = -0.032 * Math.sin(t * 1.6) * hm;
             const ca = Math.cos(ang), sa = Math.sin(ang);
             const rx = ux - pivX, ry = uy - pivY;
             ux = pivX + rx * ca + ry * sa - 0.5;
             uy = pivY - rx * sa + ry * ca - 0.5;
+
+            // Chromatic RGB dispersion sampling across R / G / B
+            bilinearSample(souvlakiState.rgb, tw, th, ux - splitX, uy - splitY, 3, 0, splitBufR);
             bilinearSample(souvlakiState.rgb, tw, th, ux, uy, 3, 0, sampleBuf);
-            bilinearSample(souvlakiState.warm, tw, th, ux, uy, 1, 3, sampleBuf);
-            bilinearSample(souvlakiState.cool, tw, th, ux, uy, 1, 4, sampleBuf);
-            const sr0 = sampleBuf[0], sg0 = sampleBuf[1], sb0 = sampleBuf[2];
+            bilinearSample(souvlakiState.rgb, tw, th, ux + splitX, uy + splitY, 3, 0, splitBufB);
+            const sr0 = splitBufR[0], sg0 = sampleBuf[1], sb0 = splitBufB[2];
             rr += sr0; gg += sg0; bb += sb0;
-            wm += sampleBuf[3]; cm += sampleBuf[4];
             const sLum = 0.299 * sr0 + 0.587 * sg0 + 0.114 * sb0;
             if (sLum > pLum) { pLum = sLum; pR = sr0; pG = sg0; pB = sb0; }
           }
         }
         rr *= invSubArea; gg *= invSubArea; bb *= invSubArea;
-        wm *= invSubArea; cm *= invSubArea;
 
         const meanLum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
-        const edgeBoost = Math.min(0.42, Math.max(0, (pLum - meanLum - 0.08) * 1.4));
-        rr = rr + (pR - rr) * edgeBoost;
-        gg = gg + (pG - gg) * edgeBoost;
-        bb = bb + (pB - bb) * edgeBoost;
+        const edgeBoost = Math.min(0.45, Math.max(0, (pLum - meanLum - 0.06) * 1.5));
+        rr += (pR - rr) * edgeBoost;
+        gg += (pG - gg) * edgeBoost;
+        bb += (pB - bb) * edgeBoost;
 
-        // Traveling ASCII reverb wave & scan chromatic echo
-        const ripple = Math.sin(i * 0.16 - j * 0.11 - t * 3.1);
-        const mod = 1 + lp * wm - lp * cm + 0.10 * ripple;
-        rr = Math.min(1, Math.max(0, rr * mod + bandStrength * 0.16));
-        gg = Math.min(1, Math.max(0, gg * mod + bandStrength * 0.08));
-        bb = Math.min(1, Math.max(0, bb * mod + bandStrength * 0.22));
+        // Psychedelic polar + spiral plasma interference field
+        const spiral = Math.sin(rad * 16.0 - t * 3.4 + Math.sin(polarAng * 4.0 + t * 1.3) * 1.8);
+        const ripple = Math.sin(i * 0.16 - j * 0.12 - t * 3.6);
+        const psy = 0.55 * spiral + 0.45 * ripple;
 
-        // Spotlight sweep over bottom-left "slowdive • souvlaki" caption
+        // Smooth 4-stop iridescent hue cycling blended onto image luminance
+        const huePos = (((psy * 0.5 + 0.5) * 2.2 + t * 0.28 + rad * 0.8) % 4 + 4) % 4;
+        const h0 = Math.floor(huePos) % 4;
+        const h1 = (h0 + 1) % 4;
+        const hf = huePos - Math.floor(huePos);
+        const pcR = pal[h0][0] + (pal[h1][0] - pal[h0][0]) * hf;
+        const pcG = pal[h0][1] + (pal[h1][1] - pal[h0][1]) * hf;
+        const pcB = pal[h0][2] + (pal[h1][2] - pal[h0][2]) * hf;
+
+        // Blend psychedelic tint strongly into shadows/midtones & aura, keep facial highlights legible
+        const tintMix = 0.42 + 0.28 * (1 - meanLum) + bandStrength * 0.35;
+        const boost = 0.25 + meanLum * 1.05 + Math.max(0, psy) * 0.24;
+        rr = Math.min(1, Math.max(0, rr * (1 - tintMix * 0.65) + pcR * tintMix * boost));
+        gg = Math.min(1, Math.max(0, gg * (1 - tintMix * 0.65) + pcG * tintMix * boost));
+        bb = Math.min(1, Math.max(0, bb * (1 - tintMix * 0.65) + pcB * tintMix * boost));
+
+        // Rainbow spotlight sweep over bottom-left "slowdive • souvlaki" caption
         const inCaption = j >= 58 && j <= 65 && i >= 2 && i <= 58;
-        const spot = inCaption ? Math.max(0, 1 - Math.abs(i - spotCol) / 6.5) : 0;
+        const spot = inCaption ? Math.max(0, 1 - Math.abs(i - spotCol) / 7.5) : 0;
         if (spot > 0 && meanLum > 0.14) {
-          rr = Math.min(1, rr + spot * 0.35);
-          gg = Math.min(1, gg + spot * 0.30);
-          bb = Math.min(1, bb + spot * 0.18);
+          rr = Math.min(1, rr + spot * 0.42);
+          gg = Math.min(1, gg + spot * 0.35);
+          bb = Math.min(1, bb + spot * 0.45);
         }
 
         const cIdx = j * cols + i;
         const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
         const mx = Math.max(rr, gg, bb);
-        const base = 0.68 * lum + 0.32 * mx;
-        const gMod = base > 0.05 ? 0.04 * (souvlakiState.grain[gOff + cIdx] - 0.5) : 0;
-        const waveMod = 0.11 * ripple * (0.3 + base);
-        const tone = Math.min(1, Math.max(0, (base + gMod + waveMod - 0.015) / 0.97));
-        const dens = Math.pow(tone, 0.72);
-        if (dens < 0.018) continue;
+        const base = 0.62 * lum + 0.38 * mx;
+        const gMod = base > 0.05 ? 0.045 * (souvlakiState.grain[gOff + cIdx] - 0.5) : 0;
+        const waveMod = 0.16 * psy * (0.28 + base);
+        const tone = Math.min(1, Math.max(0, (base + gMod + waveMod - 0.01) / 0.96));
+        const dens = Math.pow(tone, 0.70);
+        if (dens < 0.025) continue;
 
         let glyph;
         if (lock < 0.95) {
-          const scramble = "*+~=/\\#%@"[(Math.floor(t * 18 + i * 3 + j * 7) & 7)];
-          glyph = scramble;
+          glyph = "*+~=/\\#%@"[(Math.floor(t * 22 + i * 3 + j * 7) & 7)];
+        } else if (psy > 0.82 && dens > 0.35) {
+          glyph = "*~@o"[(Math.floor(t * 10 + i + j) & 3)];
         } else {
-          const jit = souvlakiState.jitter[cIdx] + ripple * 2.1 + bandStrength * 4.0;
+          const jit = souvlakiState.jitter[cIdx] + psy * 3.8 + bandStrength * 5.0;
           glyph = RAMP_TV[Math.max(1, Math.min(topIdx, Math.round(dens * topIdx + jit)))];
         }
         if (glyph === " ") continue;
 
-        const cr = Math.round(Math.min(1, Math.pow(rr, 0.76) * 1.06) * 255) & 252;
-        const cg = Math.round(Math.min(1, Math.pow(gg, 0.76) * 1.06) * 255) & 252;
-        const cb = Math.round(Math.min(1, Math.pow(bb, 0.76) * 1.06) * 255) & 252;
+        const cr = Math.round(Math.min(1, Math.pow(rr, 0.74) * 1.12) * 255) & 252;
+        const cg = Math.round(Math.min(1, Math.pow(gg, 0.74) * 1.12) * 255) & 252;
+        const cb = Math.round(Math.min(1, Math.pow(bb, 0.74) * 1.12) * 255) & 252;
         const key = (cr << 16) | (cg << 8) | cb;
         if (key !== lastKey) { lastKey = key; ctx.fillStyle = `rgb(${cr},${cg},${cb})`; }
         ctx.fillText(glyph, (i + 0.5) * cw, (j + 0.5) * ch);
       }
     }
 
-    // Animated drifting ASCII stardust & reverb embers
-    const sparkChars = ["*", "+", "~", "o"];
-    const sparkCols = ["#fde68a", "#fda4af", "#bae6fd", "#f8fafc"];
+    // Swirling psychedelic ASCII orbs & stardust trails
+    const sparkChars = ["*", "~", "o", "+", "@"];
+    const sparkCols = ["#f472b6", "#fbbf24", "#2dd4bf", "#818cf8", "#fdf4ff"];
     for (let k = 0; k < kineticSeeds.length; k++) {
       const sp = kineticSeeds[k];
-      const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + sp.phase);
-      if (pulse < 0.25) continue;
-      const sx = ((sp.x0 + t * sp.vx + Math.sin(t * 1.4 + sp.phase) * 2.5) % cols + cols) % cols;
-      const sy = ((sp.y0 + t * sp.vy) % rows + rows) % rows;
-      ctx.fillStyle = sparkCols[sp.kind];
-      ctx.fillText(sparkChars[pulse > 0.78 ? 0 : sp.kind], (Math.floor(sx) + 0.5) * cw, (Math.floor(sy) + 0.5) * ch);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4.0 + sp.phase);
+      if (pulse < 0.22) continue;
+      const sx = ((sp.x0 + t * sp.vx + Math.sin(t * 2.1 + sp.phase) * sp.amp) % cols + cols) % cols;
+      const sy = ((sp.y0 + t * sp.vy + Math.cos(t * 1.7 + sp.phase) * (sp.amp * 0.6)) % rows + rows) % rows;
+      ctx.fillStyle = sparkCols[(sp.kind + Math.floor(t * 0.8)) % sparkCols.length];
+      ctx.fillText(sparkChars[pulse > 0.8 ? 0 : sp.kind], (Math.floor(sx) + 0.5) * cw, (Math.floor(sy) + 0.5) * ch);
     }
   };
 
@@ -505,18 +538,6 @@
     grain: null,
     jitter: null,
   };
-
-  const sunsetMotes = (function () {
-    const rng = makeRng(2728);
-    return Array.from({ length: 42 }, () => ({
-      x0: rng() * 108,
-      y0: rng() * 80,
-      vx: -(1.4 + rng() * 2.8),
-      vy: 0.6 + rng() * 1.6,
-      phase: rng() * Math.PI * 2,
-      ch: "*+.'"[Math.floor(rng() * 4)],
-    }));
-  })();
 
   window.Showcase777.initSunset = function (srcUrl, onReady) {
     const im = new Image();
@@ -571,7 +592,7 @@
         X[idx] = px;
         Y[idx] = py;
         const u = px / sunsetState.w, v = py / sunsetState.h;
-        // Soft mask over lower-half foreground figures for gentle breeze sway
+        // Soft mask over lower-half foreground figures
         const pL = Math.max(0, 1 - Math.hypot((u - 0.36) / 0.19, (v - 0.72) / 0.28));
         const pR = Math.max(0, 1 - Math.hypot((u - 0.69) / 0.24, (v - 0.71) / 0.30));
         personMask[idx] = Math.min(1, Math.max(pL, pR));
@@ -599,29 +620,22 @@
     const DURATION = 20.0;
     const t = animated ? ((time % DURATION) + DURATION) % DURATION : 0;
     const TAU = Math.PI * 2;
-    const br = animated ? 0.5 - 0.5 * Math.cos((TAU * 4 * t) / DURATION) : 0;
-    const swayX = animated ? 1.5 * Math.sin(t * 1.1) : 0;
-    const swayY = animated ? 0.9 * Math.sin(t * 1.6) : 0;
-    const rayPulse = animated ? 0.85 + 0.22 * Math.sin(t * 2.2) : 1.0;
-
     const tw = sunsetState.w, th = sunsetState.h;
     const sCols = cols * sub;
     const invSubArea = 1 / (sub * sub);
     const cw = w / cols, ch = h / rows;
     const topIdx = RAMP_TV.length - 1;
-    const gOff = animated ? (Math.floor(t * 12) % 24) * cols * rows : 0;
     const sampleBuf = [0, 0, 0, 0, 0];
 
-    // Exact sun origin & visible diffraction sunray angles (radians)
     const sunU = 0.675, sunV = 0.205, aspect = tw / th;
     const rays = [
-      { ang: (43 * Math.PI) / 180, width: 0.020, strength: 1.0 },   // sharp down-right beam across waves
-      { ang: (68 * Math.PI) / 180, width: 0.024, strength: 0.65 },  // down-right across right figure's head
-      { ang: (102 * Math.PI) / 180, width: 0.036, strength: 0.72 }, // water specular glare column
-      { ang: (130 * Math.PI) / 180, width: 0.022, strength: 1.0 },  // main down-left beam through shoulder flare
-      { ang: (154 * Math.PI) / 180, width: 0.028, strength: 0.52 }, // lower-left ocean beam
-      { ang: (-142 * Math.PI) / 180, width: 0.030, strength: 0.48 },// upper-left sky ray
-      { ang: (-38 * Math.PI) / 180, width: 0.030, strength: 0.48 }, // upper-right sky ray
+      { ang: (43 * Math.PI) / 180, width: 0.020, strength: 1.0 },
+      { ang: (68 * Math.PI) / 180, width: 0.024, strength: 0.65 },
+      { ang: (102 * Math.PI) / 180, width: 0.036, strength: 0.72 },
+      { ang: (130 * Math.PI) / 180, width: 0.022, strength: 1.0 },
+      { ang: (154 * Math.PI) / 180, width: 0.028, strength: 0.52 },
+      { ang: (-142 * Math.PI) / 180, width: 0.030, strength: 0.48 },
+      { ang: (-38 * Math.PI) / 180, width: 0.030, strength: 0.48 },
     ];
 
     ctx.font = `bold ${Math.max(7, Math.round(ch * 0.94))}px monospace`;
@@ -639,9 +653,8 @@
           const sr = j * sub + sj;
           for (let si = 0; si < sub; si++) {
             const pIdx = sr * sCols + (i * sub + si);
-            const pm = sunsetState.personMask[pIdx];
-            const ux = sunsetState.X[pIdx] + swayX * pm;
-            const uy = sunsetState.Y[pIdx] + swayY * pm;
+            const ux = sunsetState.X[pIdx];
+            const uy = sunsetState.Y[pIdx];
             bilinearSample(sunsetState.rgb, tw, th, ux, uy, 3, 0, sampleBuf);
             bilinearSample(sunsetState.warm, tw, th, ux, uy, 1, 3, sampleBuf);
             bilinearSample(sunsetState.cool, tw, th, ux, uy, 1, 4, sampleBuf);
@@ -656,7 +669,6 @@
         rr *= invSubArea; gg *= invSubArea; bb *= invSubArea;
         wm *= invSubArea; cm *= invSubArea;
 
-        // Preserve both thin bright highlights (glasses frame, neck chain, shirt crest) and dark strokes
         const meanLum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
         const hiBoost = Math.min(0.45, Math.max(0, (pLum - meanLum - 0.06) * 1.5));
         const loBoost = Math.min(0.40, Math.max(0, (meanLum - mLum - 0.08) * 1.3));
@@ -669,13 +681,16 @@
         const u = (i + 0.5) / cols;
         const v = (j + 0.5) / rows;
         const horizonV = 0.258 - 0.045 * u;
-        const inSky = v < horizonV;
-
-        // Diffused sunburst bloom + long diagonal sunray alignment (no hard circle boundary)
+        const wave3 = Math.sin(u * (Math.PI * 6) - t * 2.8);
+        const movingHorizonV = animated ? horizonV + 0.010 * wave3 : horizonV;
+        const borderRow = Math.round(movingHorizonV * rows - 0.5);
+        const inSky = animated ? (j < borderRow) : (v < horizonV);
         const du = (u - sunU) * aspect;
         const dv = v - sunV;
         const distSun = Math.hypot(du, dv);
         const ang = Math.atan2(dv, du);
+
+        // #27 base reconstruction (identical sun, rays, sky, and static scene for both #27 and #28)
         const sunGlow = Math.exp(-(distSun * distSun) / 0.020) * 0.65 + Math.exp(-(distSun * distSun) / 0.0028) * 0.45;
         const waterCore = Math.exp(-((u - 0.625) * (u - 0.625) * aspect * aspect + (v - 0.37) * (v - 0.37)) / 0.0038);
 
@@ -688,69 +703,42 @@
           if (b > rayBeam) { rayBeam = b; rayAngle = rays[rk].ang; }
         }
         const rayAtten = Math.min(1, distSun * 6.0) * Math.exp(-distSun * 0.45);
-        const rayEnergy = rayBeam * rayAtten * rayPulse;
-        const rayWave = animated ? 0.5 + 0.5 * Math.sin(distSun * 24 - t * 3.6) : 0.5;
+        const rayEnergy = rayBeam * rayAtten;
 
-        // Animated ocean wave shimmer (between horizon & shoreline, outside silhouettes)
-        const shoreV = 0.74 + 0.10 * u;
-        const inOcean = !inSky && v < shoreV && meanLum > 0.38;
-        const waveMotion = animated && inOcean
-          ? Math.sin(u * 26 - t * 2.2 + v * 14) * 0.08
-          : 0;
-
-        // Subtle animated prismatic flare breathing & sunlit boost along rays
-        const flarePulse = animated ? 1 + 0.12 * Math.sin(t * 2.0 + wm * 3 - cm * 3) * (wm + cm) : 1;
         const beamGlow = (rayEnergy * 0.7 + sunGlow * 0.35 + waterCore * 0.45);
-        rr = Math.min(1, Math.max(0, rr * flarePulse + beamGlow * (0.20 + (animated ? 0.12 * rayWave : 0.06))));
-        gg = Math.min(1, Math.max(0, gg * flarePulse + beamGlow * (0.19 + (animated ? 0.10 * rayWave : 0.05))));
-        bb = Math.min(1, Math.max(0, bb * flarePulse + beamGlow * (0.12 + (animated ? 0.08 * rayWave : 0.03))));
+        rr = Math.min(1, Math.max(0, rr + beamGlow * 0.26));
+        gg = Math.min(1, Math.max(0, gg + beamGlow * 0.24));
+        bb = Math.min(1, Math.max(0, bb + beamGlow * 0.15));
 
         const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
-        const cIdx = j * cols + i;
-        const gMod = animated && lum > 0.06 ? 0.025 * (sunsetState.grain[gOff + cIdx] - 0.5) : 0;
-
+        const onTopWaterBorder = animated && j === borderRow;
         let glyph;
         if (rayEnergy > 0.24 && distSun > 0.055) {
-          // Crisp directional sunbeams cutting across sky, ocean waves, and silhouettes
           const deg = ((rayAngle * 180) / Math.PI + 360) % 180;
           const dirCh = deg < 72 ? "\\" : deg < 110 ? "|" : "/";
-          glyph = (animated && rayWave > 0.72 && rayEnergy > 0.38) ? "*" : (rayEnergy > 0.38 ? dirCh : "+");
+          glyph = rayEnergy > 0.38 ? dirCh : "+";
         } else if (waterCore > 0.45) {
-          glyph = waterCore > 0.75 ? "@" : (animated && rayWave > 0.65) ? "*" : "+";
+          glyph = waterCore > 0.75 ? "@" : "+";
+        } else if (onTopWaterBorder) {
+          glyph = wave3 > 0.35 ? "~" : wave3 > -0.35 ? "=" : "-";
         } else if (inSky && lum > 0.88) {
-          // Continuous feathered sun bloom -> airy sky (no concentric ring artifact)
-          const bloom = Math.min(1, Math.max(0, sunGlow * 0.95 + (animated ? (rayWave - 0.5) * 0.06 : 0)));
+          const bloom = Math.min(1, Math.max(0, sunGlow * 0.95));
           const skyIdx = Math.max(2, Math.min(topIdx, Math.round(3 + Math.pow(bloom, 1.35) * (topIdx - 3))));
           glyph = RAMP_TV[skyIdx];
         } else {
-          const tone = Math.min(1, Math.max(0, lum * 0.92 + waveMotion + gMod));
+          const tone = Math.min(1, Math.max(0, lum * 0.92));
           const dens = Math.pow(tone, 0.80);
           if (dens < 0.02) continue;
-          const jit = animated ? sunsetState.jitter[cIdx] : 0;
-          glyph = RAMP_TV[Math.max(1, Math.min(topIdx, Math.round(dens * topIdx + jit)))];
+          glyph = RAMP_TV[Math.max(1, Math.min(topIdx, Math.round(dens * topIdx)))];
         }
         if (glyph === " ") continue;
 
-        // Preserve rich coastal shadows, warm sand, prismatic green/cyan/orange flare, and crisp sunbeams
         const cr = Math.round(Math.min(1, Math.pow(rr, 0.86) * 1.04) * 255) & 252;
         const cg = Math.round(Math.min(1, Math.pow(gg, 0.86) * 1.04) * 255) & 252;
         const cb = Math.round(Math.min(1, Math.pow(bb, 0.86) * 1.04) * 255) & 252;
         const key = (cr << 16) | (cg << 8) | cb;
         if (key !== lastKey) { lastKey = key; ctx.fillStyle = `rgb(${cr},${cg},${cb})`; }
         ctx.fillText(glyph, (i + 0.5) * cw, (j + 0.5) * ch);
-      }
-    }
-
-    // Animated drifting coastal sun-motes & wave sparkles (mode #28 only)
-    if (animated) {
-      for (let k = 0; k < sunsetMotes.length; k++) {
-        const m = sunsetMotes[k];
-        const pulse = 0.5 + 0.5 * Math.sin(t * 2.8 + m.phase);
-        if (pulse < 0.35) continue;
-        const mx = ((m.x0 + t * m.vx) % cols + cols) % cols;
-        const my = ((m.y0 + t * m.vy + Math.sin(t + m.phase) * 1.5) % rows + rows) % rows;
-        ctx.fillStyle = pulse > 0.78 ? "#fffbeb" : "#fde68a";
-        ctx.fillText(pulse > 0.8 ? "*" : m.ch, (Math.floor(mx) + 0.5) * cw, (Math.floor(my) + 0.5) * ch);
       }
     }
   }

@@ -1,6 +1,6 @@
 # 777
 
-An interactive showcase collecting **29 generative visual designs (`#0`–`#28`)** spanning WebGL1 GLSL shaders, Canvas 2D typography animations, *Liebespaar* (Gustav Klimt's *The Kiss*), `ascii_verse_code`, `@dwcminh.ascii` artworks, and custom ASCII portraits — all indexed by number (`#0`–`#28`) with group filters, live playback, and a 29-tile Grid Overview.
+An interactive showcase collecting **35 generative visual designs (`#0`–`#34`)** spanning WebGL1 GLSL shaders, Canvas 2D typography animations, *Liebespaar* (Gustav Klimt's *The Kiss*), `ascii_verse_code`, `@dwcminh.ascii` artworks, and custom CRT ASCII portraits & video — all indexed by number (`#0`–`#34`) with group filters, live playback, and a 35-tile Grid Overview.
 
 ## Quick Preview
 
@@ -12,7 +12,7 @@ python -m http.server 8000
 
 Then open `http://localhost:8000` in your browser. It also works directly on **GitHub Pages**.
 
-## Design Index (`#0`–`#28`)
+## Design Index (`#0`–`#34`)
 
 ### Originals (`#0`–`#6`, `#24`)
 | # | Name | Engine | File |
@@ -25,6 +25,18 @@ Then open `http://localhost:8000` in your browser. It also works directly on **G
 | `#5` | GPU Colored-ASCII Song Screensavers (7 modes) | WebGL1 GLSL | [`engines/shaders.js`](engines/shaders.js) |
 | `#6` | GPU 3D Infinite Tesseract Lattice | WebGL1 GLSL | [`engines/shaders.js`](engines/shaders.js) |
 | `#24` | Gilded Tarot Triptych — Knight, Maiden & Rogue | Canvas 2D | [`engines/triptych.js`](engines/triptych.js) |
+
+### Souvlaki CRT (`#29`–`#34`)
+Original 24fps VP9 CRT ASCII animations rendered from Slowdive archival MVs & 1994 Toronto live performances via [`sources/souvlaki_ascii/render_ascii_clips.py`](sources/souvlaki_ascii/render_ascii_clips.py):
+
+| # | Piece | Engine | Video Preview |
+|---|---|---|---|
+| `#29` | Slowdive — Souvlaki Synchronicity (MV & 1994 Live ASCII) | 24fps VP9 CRT ASCII | [`media/SOUVLAKI-SYNC.webm`](media/SOUVLAKI-SYNC.webm) |
+| `#30` | Slowdive — Alison Official MV CRT ASCII | 24fps VP9 CRT ASCII | [`media/ALISON-MV-ASCII.webm`](media/ALISON-MV-ASCII.webm) |
+| `#31` | Slowdive — Catch the Breeze Official MV CRT ASCII | 24fps VP9 CRT ASCII | [`media/CATCHBREEZE-MV-ASCII.webm`](media/CATCHBREEZE-MV-ASCII.webm) |
+| `#32` | Slowdive — When the Sun Hits (1994 Toronto Live CRT ASCII) | 24fps VP9 CRT ASCII | [`media/SUNHITS-94-ASCII.webm`](media/SUNHITS-94-ASCII.webm) |
+| `#33` | Slowdive — Souvlaki Space Station (1994 Toronto Live CRT ASCII) | 24fps VP9 CRT ASCII | [`media/SPACESTATION-94-ASCII.webm`](media/SPACESTATION-94-ASCII.webm) |
+| `#34` | Slowdive — Machine Gun (1994 Toronto Live CRT ASCII) | 24fps VP9 CRT ASCII | [`media/MACHINEGUN-94-ASCII.webm`](media/MACHINEGUN-94-ASCII.webm) |
 
 ### Liebespaar (`#7`)
 | # | Name | Author / Credit | Source |
@@ -66,12 +78,12 @@ Each folder includes a smooth 24fps cropped VP9 preview under [`media/`](media/)
 ```text
 777/
 ├── index.html                  # Standalone gallery UI
-├── styles.css                  # Dark-theme layout and responsive 29-card grid
-├── app.js                      # #0–#28 catalog, filters, stage theater, Grid Overview
+├── styles.css                  # Dark-theme layout and responsive 35-card grid
+├── app.js                      # #0–#34 catalog, filters, stage theater, Grid Overview
 ├── assets/                     # Source textures for #8 (tv_girl.jpg), #25–#26 (souvlaki.jpg), #27–#28 (sunset_beach.jpg)
 ├── engines/                    # Modular WebGL1 & Canvas 2D renderers (#0–#9, #24–#28)
-├── media/                      # 24fps VP9 clips & JPEG posters (#10–#23)
-└── sources/                    # Preserved source repos, licenses, and Python scripts
+├── media/                      # 24fps VP9 clips & JPEG posters (#10–#23, #29–#34)
+└── sources/                    # Preserved source repos, licenses, and generators (`souvlaki_ascii/`, `liebespaar/`, `ascii_verse_code/`, `dwcminh-ascii-art/`)
 ```
 
 ## Credits & Attribution
@@ -79,3 +91,4 @@ Each folder includes a smooth 24fps cropped VP9 preview under [`media/`](media/)
 - **#7 Liebespaar**: Original repository by Akshay Abraham ([`akshay-abraham/liebespaar`](https://github.com/akshay-abraham/liebespaar), MIT License), with transcribed animation functions credited to `@alpersahintech` (`sources/liebespaar/LICENSE`).
 - **#8–#9 `ascii_verse_code`**: Original Python animations by `thapasamir` ([`thapasamir/ascii_verse_code`](https://github.com/thapasamir/ascii_verse_code)).
 - **#10–#23 `@dwcminh.ascii`**: Original Python `pygame-ce` ASCII animations and artwork by `@dwcminh.ascii` ([`dwcminh/ascii-art`](https://github.com/dwcminh/ascii-art); terms in [`sources/dwcminh-ascii-art/LICENSE.txt`](sources/dwcminh-ascii-art/LICENSE.txt)).
+- **#29–#34 Souvlaki CRT**: Original generative 24fps VP9 CRT ASCII animations rendered from Slowdive archival MVs & 1994 Toronto live clips via [`sources/souvlaki_ascii/render_ascii_clips.py`](sources/souvlaki_ascii/render_ascii_clips.py).

@@ -2,11 +2,12 @@
   const S = window.Showcase777;
 
   const GROUPS = [
-    { id: "all", label: "All (29)" },
+    { id: "all", label: "All (35)" },
     { id: "originals", label: "Originals (#0–#6, #24)" },
     { id: "liebespaar", label: "Liebespaar (#7)" },
     { id: "ascii_verse", label: "ascii_verse (#8–#9, #25–#28)" },
-    { id: "dwcminh", label: "@dwcminh.ascii (#10–#23)" }
+    { id: "dwcminh", label: "@dwcminh.ascii (#10–#23)" },
+    { id: "souvlaki_crt", label: "Souvlaki CRT (#29–#34)" }
   ];
 
   const DWCMINH_META = [
@@ -217,23 +218,23 @@
     group: "ascii_verse",
     aspect: "square",
     engine: "2d",
-    short: "#26 Souvlaki Kinetic",
-    title: "Slowdive — Souvlaki Kinetic ASCII (Animated Characters)",
+    short: "#26 Souvlaki Psychedelic",
+    title: "Slowdive — Souvlaki Psychedelic ASCII (Liquid Reverb)",
     creator: "@777.ascii",
     source: "engines/ascii-verse.js",
-    summary: "Animated kinetic ASCII adaptation of Slowdive's Souvlaki cover over ./assets/souvlaki.jpg: diagonal character-scramble materialization, parallax portrait sway, traveling reverb scan-echoes, rippling glyph cascades, drifting ASCII stardust, and a caption spotlight sweep.",
+    summary: "Psychedelic kinetic ASCII adaptation of Slowdive's Souvlaki cover over ./assets/souvlaki.jpg: liquid dream-pop warp, chromatic RGB dispersion, swirling polar plasma waves, 4-stop iridescent hue cycling (rose/amber/teal/indigo), morphing crest glyphs, and 72 orbital ASCII sparks.",
     swatches: [
-      { hex: "#060608", label: "Void" },
-      { hex: "#fde68a", label: "Sunlit Spark" },
-      { hex: "#fda4af", label: "Rose Echo" },
-      { hex: "#38bdf8", label: "Cyan Scan" },
-      { hex: "#f5e3d0", label: "Porcelain" }
+      { hex: "#f472b6", label: "Alison Rose" },
+      { hex: "#fbbf24", label: "Solar Amber" },
+      { hex: "#2dd4bf", label: "Machine Teal" },
+      { hex: "#818cf8", label: "Space Indigo" },
+      { hex: "#06050a", label: "Void" }
     ],
-    typography: "47-character kinetic ramp (112×70, 2×2 supersampled) with animated particle glyphs.",
+    typography: "47-character psychedelic ramp (112×70, 2×2 supersampled) with RGB dispersion.",
     motifs: [
-      "Diagonal ASCII scramble reveal + traveling reverb density waves",
-      "Horizontal shoegaze scan-echo shear & foreground parallax sway",
-      "56 drifting ASCII star/ember glyphs + caption spotlight sweep"
+      "Liquid polar-plasma warp + RGB chromatic dispersion split",
+      "4-stop iridescent hue cycling across shadows, haze & aura",
+      "72 swirling orbital ASCII particles + rainbow caption spotlight"
     ],
     runCmd: "",
     licenseNote: "Animated kinetic ASCII variation built in engines/ascii-verse.js."
@@ -271,26 +272,113 @@
     group: "ascii_verse",
     aspect: "sunset",
     engine: "2d",
-    short: "#28 Sunset Kinetic",
-    title: "Golden Shore Silhouettes — Animated Sunrays & Waves",
+    short: "#28 Sunset Waves",
+    title: "Golden Shore Silhouettes — Animated ASCII Water Waves",
     creator: "@777.ascii",
     source: "engines/ascii-verse.js",
-    summary: "Animated coastal ASCII adaptation of ./assets/sunset_beach.jpg: pulsing sunburst core, traveling light waves along diagonal sunrays, rippling ocean wave glitter, breathing prismatic lens flares, gentle coastal breeze sway, and drifting sunlit dust motes.",
+    summary: "Identical to #27 (108×80, original sunburst & rays), with a single 1-cell separating line between sky and ocean animated at 3 waves across the horizon (~, =, -) while the rest of the scene stays static.",
     swatches: [
-      { hex: "#fffbeb", label: "Sun Spark" },
-      { hex: "#4ade80", label: "Prism Beam" },
+      { hex: "#fef9c3", label: "Sunbeam" },
+      { hex: "#4ade80", label: "Prism Flare" },
       { hex: "#f97316", label: "Amber Ring" },
-      { hex: "#94a3b8", label: "Sea Foam" },
+      { hex: "#94a3b8", label: "Water Border" },
       { hex: "#1c1810", label: "Silhouette" }
     ],
-    typography: "47-character kinetic ramp (108×80, 2×2 supersampled) with particle motes.",
+    typography: "47-character ramp (108×80, 2×2 supersampled) with 3-wave horizon line.",
     motifs: [
-      "Traveling light pulses along diagonal sunrays & water specular core",
-      "Animated ocean wave swells & prismatic flare breathing",
-      "Subtle coastal silhouette breeze sway + 42 drifting sun-mote glyphs"
+      "Identical #27 sun, rays, ocean, silhouettes & lens flares",
+      "Single 1-row separating line between sky and ocean with 3 visible waves",
+      "Zero drift or distortion elsewhere in the scene"
     ],
     runCmd: "",
     licenseNote: "Animated coastal ASCII study built in engines/ascii-verse.js."
+  });
+
+  DESIGNS.push({
+    id: 29,
+    group: "souvlaki_crt",
+    aspect: "sync96",
+    engine: "video",
+    short: "#29 Souvlaki Sync",
+    title: "Slowdive — Souvlaki Synchronicity (MV & 1994 Live ASCII)",
+    creator: "Souvlaki Archive / CRT ASCII",
+    source: "sources/souvlaki_ascii/render_ascii_clips.py",
+    summary: "Glowing 3-strip CRT terminal animation inspired by #22 Synchronicity, generated from Slowdive's Alison official music video and 1994 Toronto live performances (When the Sun Hits & Souvlaki Space Station) with phosphor persistence, Sobel edge glyphs, and bloom.",
+    swatches: [
+      { hex: "#040406", label: "CRT Void" },
+      { hex: "#38BDF8", label: "Alison Cyan" },
+      { hex: "#FBBF24", label: "Sun Amber" },
+      { hex: "#FB7185", label: "Rose Station" }
+    ],
+    typography: "124×96 monochrome & tri-band CRT phosphor font ramp with Sobel edge strokes (- / | \\).",
+    motifs: [
+      "3 independent horizontal drifting Slowdive MV & 1994 live strips",
+      "5×5 block-ASCII SLOWDIVE / SOUVLAKI glowing header",
+      "Dual-pass phosphor persistence & Gaussian bloom"
+    ],
+    runCmd: "",
+    licenseNote: "Original generative CRT ASCII pipeline over Slowdive archival clips.",
+    video: "./media/SOUVLAKI-SYNC.webm",
+    poster: "./media/SOUVLAKI-SYNC.jpg"
+  });
+
+  const SOUVLAKI_CRT_META = [
+    [
+      30, "ALISON-MV-ASCII", "Alison MV",
+      "Slowdive — Alison Official MV CRT ASCII",
+      "Phosphor-persistence 124×70 CRT terminal rendering of Slowdive's Alison official 1993 music video with Sobel edge glyphs and bloom.",
+      [["#040406", "CRT Void"], ["#38BDF8", "Alison Cyan"], ["#60A5FA", "Cobalt Glow"], ["#E2E8F0", "Phosphor Mist"]],
+      "Alison 1993 MV archival loop"
+    ],
+    [
+      31, "CATCHBREEZE-MV-ASCII", "Catch the Breeze MV",
+      "Slowdive — Catch the Breeze Official MV CRT ASCII",
+      "Glowing 124×70 CRT terminal loop generated from Slowdive's Catch the Breeze official music video with dual-pass phosphor persistence.",
+      [["#05060A", "CRT Void"], ["#818CF8", "Indigo Haze"], ["#F472B6", "Rose Bloom"], ["#F1F5F9", "Silver Mist"]],
+      "Catch the Breeze MV translucent glow"
+    ],
+    [
+      32, "SUNHITS-94-ASCII", "Sun Hits '94",
+      "Slowdive — When the Sun Hits (1994 Toronto Live CRT ASCII)",
+      "Amber-flashed 124×70 CRT ASCII capture of Slowdive's 1994 Toronto live performance of When the Sun Hits with Sobel edge strokes.",
+      [["#070504", "Stage Black"], ["#FBBF24", "Sun Amber"], ["#FB7185", "Feedback Rose"], ["#FEF3C7", "Filament Gold"]],
+      "1994 Toronto live wash & strobe bloom"
+    ],
+    [
+      33, "SPACESTATION-94-ASCII", "Space Station '94",
+      "Slowdive — Souvlaki Space Station (1994 Toronto Live CRT ASCII)",
+      "Deep-space 124×70 CRT terminal rendition of Slowdive's 1994 Toronto live Souvlaki Space Station jam with Sobel edge glyphs.",
+      [["#040407", "Deep Void"], ["#A78BFA", "Nebula Violet"], ["#38BDF8", "Dub Cyan"], ["#E0F2FE", "Starlight"]],
+      "1994 Toronto dub-shoegaze stage haze"
+    ],
+    [
+      34, "MACHINEGUN-94-ASCII", "Machine Gun '94",
+      "Slowdive — Machine Gun (1994 Toronto Live CRT ASCII)",
+      "Dream-soaked 124×70 CRT ASCII loop from Slowdive's 1994 Toronto live performance of Machine Gun with phosphor decay.",
+      [["#050608", "CRT Black"], ["#60A5FA", "Nocturne Blue"], ["#F43F5E", "Crimson Pulse"], ["#E2E8F0", "Monochrome Snow"]],
+      "1994 Toronto nocturnal stage silhouette"
+    ]
+  ];
+
+  SOUVLAKI_CRT_META.forEach(([id, slug, shortTitle, title, summary, swatches, motif]) => {
+    DESIGNS.push({
+      id,
+      group: "souvlaki_crt",
+      aspect: "crt868",
+      engine: "video",
+      short: `#${id} ${shortTitle}`,
+      title,
+      creator: "Souvlaki Archive / CRT ASCII",
+      source: "sources/souvlaki_ascii/render_ascii_clips.py",
+      summary,
+      swatches: swatches.map(([hex, label]) => ({ hex, label })),
+      typography: "124×70 monochrome & tint-graded CRT ASCII ramp with Sobel edge strokes (- / | \\).",
+      motifs: [motif, "Dual-pass phosphor persistence & Gaussian bloom", "24fps VP9 WebM hardware-friendly loop"],
+      runCmd: "",
+      licenseNote: "Original generative CRT ASCII pipeline over Slowdive archival clips.",
+      video: `./media/${slug}.webm`,
+      poster: `./media/${slug}.jpg`
+    });
   });
 
   const frameShell = document.getElementById("frame-shell");
@@ -384,6 +472,8 @@
     if (aspect === "square") return "frame-shell aspect-square";
     if (aspect === "sunset") return "frame-shell aspect-sunset";
     if (aspect === "tarot") return "frame-shell aspect-tarot";
+    if (aspect === "sync96") return "frame-shell aspect-sync96";
+    if (aspect === "crt868") return "frame-shell aspect-crt868";
     if (aspect === "dwc") return "frame-shell aspect-dwc";
     if (aspect === "4/3") return "frame-shell aspect-4-3";
     return "frame-shell aspect-wide";
@@ -393,8 +483,8 @@
     frameShell.className = aspectClassFor(d.aspect);
     const rect = frameShell.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const fbW = d.aspect === "portrait" ? 400 : d.aspect === "kiss" ? 540 : d.aspect === "square" ? 540 : d.aspect === "sunset" ? 480 : d.aspect === "tarot" ? 450 : d.aspect === "dwc" ? 450 : d.aspect === "4/3" ? 600 : 720;
-    const fbH = d.aspect === "portrait" ? 620 : d.aspect === "kiss" ? 558 : d.aspect === "square" ? 540 : d.aspect === "sunset" ? 564 : d.aspect === "tarot" ? 620 : d.aspect === "dwc" ? 540 : d.aspect === "4/3" ? 450 : 450;
+    const fbW = d.aspect === "portrait" ? 400 : d.aspect === "kiss" ? 540 : d.aspect === "square" ? 540 : d.aspect === "sunset" ? 480 : d.aspect === "tarot" ? 450 : d.aspect === "sync96" ? 480 : d.aspect === "crt868" ? 600 : d.aspect === "dwc" ? 450 : d.aspect === "4/3" ? 600 : 720;
+    const fbH = d.aspect === "portrait" ? 620 : d.aspect === "kiss" ? 558 : d.aspect === "square" ? 540 : d.aspect === "sunset" ? 564 : d.aspect === "tarot" ? 620 : d.aspect === "sync96" ? 531 : d.aspect === "crt868" ? 484 : d.aspect === "dwc" ? 540 : d.aspect === "4/3" ? 450 : 450;
     const w = Math.max(320, Math.round((rect.width || fbW) * dpr));
     const h = Math.max(240, Math.round((rect.height || fbH) * dpr));
     if (hudCanvas.width !== w || hudCanvas.height !== h) {
@@ -461,7 +551,7 @@
     isGrid = false;
     stageView.classList.remove("hidden");
     gridView.classList.add("hidden");
-    toggleGridBtn.textContent = "Grid Overview (All 29)";
+    toggleGridBtn.textContent = "Grid Overview (All 35)";
 
     const d = DESIGNS.find((x) => x.id === id) || DESIGNS[0];
     document.getElementById("stage-badge").textContent = `#${d.id}`;
@@ -644,7 +734,7 @@
     isGrid = !isGrid;
     stageView.classList.toggle("hidden", isGrid);
     gridView.classList.toggle("hidden", !isGrid);
-    toggleGridBtn.textContent = isGrid ? "Back to Live Preview" : "Grid Overview (All 29)";
+    toggleGridBtn.textContent = isGrid ? "Back to Live Preview" : "Grid Overview (All 35)";
     if (isGrid) {
       if (!mediaVideo.paused) mediaVideo.pause();
       renderGridOverview();
