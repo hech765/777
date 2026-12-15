@@ -2,10 +2,10 @@
   const S = window.Showcase777;
 
   const GROUPS = [
-    { id: "all", label: "All (24)" },
-    { id: "originals", label: "Originals (#0–#6)" },
+    { id: "all", label: "All (29)" },
+    { id: "originals", label: "Originals (#0–#6, #24)" },
     { id: "liebespaar", label: "Liebespaar (#7)" },
-    { id: "ascii_verse", label: "ascii_verse (#8–#9)" },
+    { id: "ascii_verse", label: "ascii_verse (#8–#9, #25–#28)" },
     { id: "dwcminh", label: "@dwcminh.ascii (#10–#23)" }
   ];
 
@@ -158,10 +158,146 @@
     });
   });
 
+  DESIGNS.push({
+    id: 24,
+    group: "originals",
+    aspect: "tarot",
+    engine: "triptych",
+    short: "#24 Gilded Triptych",
+    title: "Gilded Tarot Triptych — Knight, Maiden & Rogue",
+    creator: "@777.procedural",
+    source: "engines/triptych.js",
+    summary: "Layered procedural ASCII tarot portrait (112×96 cells) building a charcoal sunburst halo, antique double gold border, steel-armored knight, gold-embroidered rogue with glowing amber vials, marigold brocade maiden, sheer gossamer veil, and star-flared clasped hands.",
+    swatches: [
+      { hex: "#16120e", label: "Charcoal" },
+      { hex: "#d2ae77", label: "Gold Frame" },
+      { hex: "#8c929c", label: "Steel" },
+      { hex: "#f0ba53", label: "Marigold" },
+      { hex: "#fde047", label: "Amber Vials" }
+    ],
+    typography: "112×96 monospace glyph tiles packed in Uint32Array with screen-blended bloom.",
+    motifs: [
+      "7 sequential construction layers across charcoal sunburst & double gold border",
+      "Procedural floral damask brocade, plaid gloves & steel armor shading",
+      "Screen-composited bloom on 3 amber vials, ring star flare & floating orbs"
+    ],
+    runCmd: "",
+    licenseNote: "Original procedural Canvas 2D ASCII study."
+  });
+
+  DESIGNS.push({
+    id: 25,
+    group: "ascii_verse",
+    aspect: "square",
+    engine: "2d",
+    short: "#25 Souvlaki",
+    title: "Slowdive — Souvlaki Cover ASCII (tv_girl Engine)",
+    creator: "@777.ascii",
+    source: "engines/ascii-verse.js",
+    summary: "Supersampled Canvas 2D ASCII adaptation of Slowdive's Souvlaki cover using the tv_girl.py pipeline over ./assets/souvlaki.jpg: 2x2 bilinear sub-sampling across 112x70 cells preserving sunlit facial highlights, crimson/auburn tones, dark knit textures, and bottom-left lettering.",
+    swatches: [
+      { hex: "#0c0a0b", label: "Shadow Knit" },
+      { hex: "#d1ceb8", label: "Sunlit Haze" },
+      { hex: "#f5e3d0", label: "Porcelain" },
+      { hex: "#a64532", label: "Auburn / Lip" },
+      { hex: "#7e7a78", label: "Slate Collar" }
+    ],
+    typography: "47-character luminance ramp (112×70, 2×2 supersampled) in 6-bit RGB.",
+    motifs: [
+      "2×2 bilinear sub-sampling preserving all 5 portraits & caption",
+      "Warm sunlight vs cool shadow reciprocal 20s breath pulse",
+      "24 deterministic film grain frames over full-range tonal curve"
+    ],
+    runCmd: "",
+    licenseNote: "Built in engines/ascii-verse.js using the tv_girl.py sampling architecture."
+  });
+
+  DESIGNS.push({
+    id: 26,
+    group: "ascii_verse",
+    aspect: "square",
+    engine: "2d",
+    short: "#26 Souvlaki Kinetic",
+    title: "Slowdive — Souvlaki Kinetic ASCII (Animated Characters)",
+    creator: "@777.ascii",
+    source: "engines/ascii-verse.js",
+    summary: "Animated kinetic ASCII adaptation of Slowdive's Souvlaki cover over ./assets/souvlaki.jpg: diagonal character-scramble materialization, parallax portrait sway, traveling reverb scan-echoes, rippling glyph cascades, drifting ASCII stardust, and a caption spotlight sweep.",
+    swatches: [
+      { hex: "#060608", label: "Void" },
+      { hex: "#fde68a", label: "Sunlit Spark" },
+      { hex: "#fda4af", label: "Rose Echo" },
+      { hex: "#38bdf8", label: "Cyan Scan" },
+      { hex: "#f5e3d0", label: "Porcelain" }
+    ],
+    typography: "47-character kinetic ramp (112×70, 2×2 supersampled) with animated particle glyphs.",
+    motifs: [
+      "Diagonal ASCII scramble reveal + traveling reverb density waves",
+      "Horizontal shoegaze scan-echo shear & foreground parallax sway",
+      "56 drifting ASCII star/ember glyphs + caption spotlight sweep"
+    ],
+    runCmd: "",
+    licenseNote: "Animated kinetic ASCII variation built in engines/ascii-verse.js."
+  });
+
+  DESIGNS.push({
+    id: 27,
+    group: "ascii_verse",
+    aspect: "sunset",
+    engine: "2d",
+    short: "#27 Sunset Static",
+    title: "Golden Shore Silhouettes — Static Detail ASCII",
+    creator: "@777.ascii",
+    source: "engines/ascii-verse.js",
+    summary: "Static full-detail ASCII study of ./assets/sunset_beach.jpg (108×80, 2×2 supersampled): crisp directional diffraction sunbeams radiating from the horizon sun across rolling ocean foam, warm sand, prismatic rainbow lens flares, glasses, neck chain, and silhouette profiles.",
+    swatches: [
+      { hex: "#fef9c3", label: "Sunbeam" },
+      { hex: "#4ade80", label: "Prism Flare" },
+      { hex: "#f59e0b", label: "Halo Ring" },
+      { hex: "#8a7042", label: "Wet Sand" },
+      { hex: "#1c1810", label: "Silhouette" }
+    ],
+    typography: "47-character luminance & directional beam ramp (108×80) in 6-bit RGB.",
+    motifs: [
+      "Directional /, \\, |, * sunrays radiating across sky, ocean & flares",
+      "Dual hi/lo sub-pixel contrast preserving glasses, chain, stick & crest",
+      "Zero motion flicker — pure static tonal & color fidelity"
+    ],
+    runCmd: "",
+    licenseNote: "Static detail ASCII study built in engines/ascii-verse.js."
+  });
+
+  DESIGNS.push({
+    id: 28,
+    group: "ascii_verse",
+    aspect: "sunset",
+    engine: "2d",
+    short: "#28 Sunset Kinetic",
+    title: "Golden Shore Silhouettes — Animated Sunrays & Waves",
+    creator: "@777.ascii",
+    source: "engines/ascii-verse.js",
+    summary: "Animated coastal ASCII adaptation of ./assets/sunset_beach.jpg: pulsing sunburst core, traveling light waves along diagonal sunrays, rippling ocean wave glitter, breathing prismatic lens flares, gentle coastal breeze sway, and drifting sunlit dust motes.",
+    swatches: [
+      { hex: "#fffbeb", label: "Sun Spark" },
+      { hex: "#4ade80", label: "Prism Beam" },
+      { hex: "#f97316", label: "Amber Ring" },
+      { hex: "#94a3b8", label: "Sea Foam" },
+      { hex: "#1c1810", label: "Silhouette" }
+    ],
+    typography: "47-character kinetic ramp (108×80, 2×2 supersampled) with particle motes.",
+    motifs: [
+      "Traveling light pulses along diagonal sunrays & water specular core",
+      "Animated ocean wave swells & prismatic flare breathing",
+      "Subtle coastal silhouette breeze sway + 42 drifting sun-mote glyphs"
+    ],
+    runCmd: "",
+    licenseNote: "Animated coastal ASCII study built in engines/ascii-verse.js."
+  });
+
   const frameShell = document.getElementById("frame-shell");
   const glCanvas = document.getElementById("webgl-canvas");
   const hudCanvas = document.getElementById("hud-canvas");
   const kissCanvas = document.getElementById("liebespaar-canvas");
+  const triptychCanvas = document.getElementById("triptych-canvas");
   const mediaVideo = document.getElementById("media-video");
   const fractalHud = document.getElementById("fractal-hud");
   const fracDepthEl = document.getElementById("frac-depth");
@@ -180,6 +316,7 @@
   const hCtx = hudCanvas.getContext("2d");
   const webglEngine = S.createWebGLEngine(glCanvas);
   const kissStageRenderer = S.createLiebespaarRenderer(kissCanvas);
+  const triptychStageRenderer = S.createTriptychRenderer(triptychCanvas);
 
   let activeId = 0;
   let activeGroup = "all";
@@ -191,6 +328,16 @@
 
   S.initTvGirl("./assets/tv_girl.jpg", () => {
     if (!isGrid && activeId === 8) renderStageOnce();
+    if (isGrid) renderGridOverview();
+  });
+
+  S.initSouvlaki("./assets/souvlaki.jpg", () => {
+    if (!isGrid && (activeId === 25 || activeId === 26)) renderStageOnce();
+    if (isGrid) renderGridOverview();
+  });
+
+  S.initSunset("./assets/sunset_beach.jpg", () => {
+    if (!isGrid && (activeId === 27 || activeId === 28)) renderStageOnce();
     if (isGrid) renderGridOverview();
   });
 
@@ -220,12 +367,23 @@
       S.drawTvGirlFrame(hCtx, w, h, t);
     } else if (id === 9) {
       S.drawRoseForYouFrame(hCtx, w, h, t);
+    } else if (id === 25) {
+      S.drawSouvlakiFrame(hCtx, w, h, t);
+    } else if (id === 26) {
+      S.drawSouvlakiKineticFrame(hCtx, w, h, t);
+    } else if (id === 27) {
+      S.drawSunsetStaticFrame(hCtx, w, h);
+    } else if (id === 28) {
+      S.drawSunsetAnimatedFrame(hCtx, w, h, t);
     }
   }
 
   function aspectClassFor(aspect) {
     if (aspect === "portrait") return "frame-shell aspect-portrait";
     if (aspect === "kiss") return "frame-shell aspect-kiss";
+    if (aspect === "square") return "frame-shell aspect-square";
+    if (aspect === "sunset") return "frame-shell aspect-sunset";
+    if (aspect === "tarot") return "frame-shell aspect-tarot";
     if (aspect === "dwc") return "frame-shell aspect-dwc";
     if (aspect === "4/3") return "frame-shell aspect-4-3";
     return "frame-shell aspect-wide";
@@ -235,8 +393,8 @@
     frameShell.className = aspectClassFor(d.aspect);
     const rect = frameShell.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const fbW = d.aspect === "portrait" ? 400 : d.aspect === "kiss" ? 540 : d.aspect === "dwc" ? 450 : d.aspect === "4/3" ? 600 : 720;
-    const fbH = d.aspect === "portrait" ? 620 : d.aspect === "kiss" ? 558 : d.aspect === "dwc" ? 540 : d.aspect === "4/3" ? 450 : 450;
+    const fbW = d.aspect === "portrait" ? 400 : d.aspect === "kiss" ? 540 : d.aspect === "square" ? 540 : d.aspect === "sunset" ? 480 : d.aspect === "tarot" ? 450 : d.aspect === "dwc" ? 450 : d.aspect === "4/3" ? 600 : 720;
+    const fbH = d.aspect === "portrait" ? 620 : d.aspect === "kiss" ? 558 : d.aspect === "square" ? 540 : d.aspect === "sunset" ? 564 : d.aspect === "tarot" ? 620 : d.aspect === "dwc" ? 540 : d.aspect === "4/3" ? 450 : 450;
     const w = Math.max(320, Math.round((rect.width || fbW) * dpr));
     const h = Math.max(240, Math.round((rect.height || fbH) * dpr));
     if (hudCanvas.width !== w || hudCanvas.height !== h) {
@@ -250,12 +408,14 @@
     const d = DESIGNS.find((x) => x.id === activeId) || DESIGNS[0];
     const isVideo = d.engine === "video";
     const isKiss = d.engine === "liebespaar";
+    const isTriptych = d.engine === "triptych";
     const usesGL = webglEngine.isReady() && (d.engine === "webgl" || d.engine === "webgl-hud");
-    const usesHud = !isVideo && !isKiss;
+    const usesHud = !isVideo && !isKiss && !isTriptych;
 
     glCanvas.classList.toggle("hidden", !usesGL);
     hudCanvas.classList.toggle("hidden", !usesHud);
     kissCanvas.classList.toggle("hidden", !isKiss);
+    triptychCanvas.classList.toggle("hidden", !isTriptych);
     mediaVideo.classList.toggle("hidden", !isVideo);
     fractalHud.classList.toggle("hidden", d.id !== 4);
 
@@ -276,6 +436,11 @@
       kissStageRenderer.render(phase % 24.0);
       return;
     }
+    if (isTriptych) {
+      frameShell.className = aspectClassFor(d.aspect);
+      triptychStageRenderer.render(phase % 24.0);
+      return;
+    }
     const { w, h } = sizeActiveStage(d);
     if (usesGL) webglEngine.render(d.id, w, h, phase, activeSongIdx);
     drawOverlayHUD(d.id, w, h, phase);
@@ -292,11 +457,11 @@
 
   function selectDesign(id, resetPhase = false) {
     activeId = id;
-    if (resetPhase || id === 7 || id === 9) phase = 0;
+    if (resetPhase || id === 7 || id === 9 || id === 24 || id === 26) phase = 0;
     isGrid = false;
     stageView.classList.remove("hidden");
     gridView.classList.add("hidden");
-    toggleGridBtn.textContent = "Grid Overview (All 24)";
+    toggleGridBtn.textContent = "Grid Overview (All 29)";
 
     const d = DESIGNS.find((x) => x.id === id) || DESIGNS[0];
     document.getElementById("stage-badge").textContent = `#${d.id}`;
@@ -337,7 +502,7 @@
     }
 
     songBar.classList.toggle("hidden", d.id !== 5);
-    replayBtn.classList.toggle("hidden", !(d.id === 7 || d.id === 9 || d.engine === "video"));
+    replayBtn.classList.toggle("hidden", !(d.id === 7 || d.id === 9 || d.id === 24 || d.id === 26 || d.engine === "video"));
     pauseBtn.classList.remove("hidden");
     stageMotionNote.textContent = d.engine === "video"
       ? "24 fps cropped HD video preview · pauses when hidden"
@@ -422,12 +587,19 @@
         mediaEl.style.background = "#120c04";
         const tmp = S.createLiebespaarRenderer(mediaEl);
         tmp.render(20.0);
+      } else if (d.engine === "triptych") {
+        mediaEl = document.createElement("canvas");
+        mediaEl.width = 744; mediaEl.height = 1024;
+        mediaEl.className = "grid-card-media";
+        mediaEl.style.background = "#100d0a";
+        const tmp = S.createTriptychRenderer(mediaEl);
+        tmp.render(16.0);
       } else {
         mediaEl = document.createElement("canvas");
-        const tw = d.aspect === "portrait" ? 320 : 400;
-        const th = d.aspect === "portrait" ? 420 : d.aspect === "4/3" || d.aspect === "kiss" ? 300 : 250;
+        const tw = d.aspect === "portrait" ? 320 : d.aspect === "square" ? 420 : d.aspect === "sunset" ? 340 : 400;
+        const th = d.aspect === "portrait" ? 420 : d.aspect === "square" ? 420 : d.aspect === "sunset" ? 400 : d.aspect === "4/3" || d.aspect === "kiss" ? 300 : 250;
         mediaEl.width = tw; mediaEl.height = th;
-        mediaEl.className = "grid-card-media grid-card-media-cover";
+        mediaEl.className = (d.aspect === "square" || d.aspect === "sunset") ? "grid-card-media" : "grid-card-media grid-card-media-cover";
         const tCtx = mediaEl.getContext("2d");
         const snapTime = d.id === 9 ? 11.2 : 3.2;
         if (webglEngine.isReady() && (d.engine === "webgl" || d.engine === "webgl-hud")) {
@@ -472,7 +644,7 @@
     isGrid = !isGrid;
     stageView.classList.toggle("hidden", isGrid);
     gridView.classList.toggle("hidden", !isGrid);
-    toggleGridBtn.textContent = isGrid ? "Back to Live Preview" : "Grid Overview (All 24)";
+    toggleGridBtn.textContent = isGrid ? "Back to Live Preview" : "Grid Overview (All 29)";
     if (isGrid) {
       if (!mediaVideo.paused) mediaVideo.pause();
       renderGridOverview();
@@ -514,8 +686,10 @@
   });
   window.addEventListener("resize", () => { if (!isGrid) renderStageOnce(); });
 
+  const hashId = Number.parseInt(window.location.hash.replace(/^#/, ""), 10);
+  const initialId = DESIGNS.some((d) => d.id === hashId) ? hashId : 0;
   renderSongBar();
   renderFilters();
-  selectDesign(0);
+  selectDesign(initialId);
   requestAnimationFrame(loop);
 })();

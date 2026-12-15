@@ -185,6 +185,9 @@ body {
 }
 .aspect-portrait { max-width: 400px; aspect-ratio: 9 / 14; }
 .aspect-kiss { max-width: 540px; aspect-ratio: 720 / 744; }
+.aspect-square { max-width: 540px; aspect-ratio: 1 / 1; }
+.aspect-sunset { max-width: 480px; aspect-ratio: 855 / 1004; }
+.aspect-tarot { max-width: 450px; aspect-ratio: 743 / 1024; }
 .aspect-dwc { max-width: 450px; aspect-ratio: 5 / 6; }
 .aspect-4-3 { max-width: 620px; aspect-ratio: 4 / 3; }
 .aspect-wide { max-width: 100%; aspect-ratio: 16 / 10; }

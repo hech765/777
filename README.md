@@ -1,6 +1,6 @@
 # 777
 
-An interactive showcase collecting **24 generative visual designs (`#0`–`#23`)** spanning WebGL1 GLSL shaders, Canvas 2D typography animations, *Liebespaar* (Gustav Klimt's *The Kiss*), `ascii_verse_code`, and `@dwcminh.ascii` artworks — all indexed by number (`#0`–`#23`) with group filters, live playback, and a 24-tile Grid Overview.
+An interactive showcase collecting **29 generative visual designs (`#0`–`#28`)** spanning WebGL1 GLSL shaders, Canvas 2D typography animations, *Liebespaar* (Gustav Klimt's *The Kiss*), `ascii_verse_code`, `@dwcminh.ascii` artworks, and custom ASCII portraits — all indexed by number (`#0`–`#28`) with group filters, live playback, and a 29-tile Grid Overview.
 
 ## Quick Preview
 
@@ -12,9 +12,9 @@ python -m http.server 8000
 
 Then open `http://localhost:8000` in your browser. It also works directly on **GitHub Pages**.
 
-## Design Index (`#0`–`#23`)
+## Design Index (`#0`–`#28`)
 
-### Originals (`#0`–`#6`)
+### Originals (`#0`–`#6`, `#24`)
 | # | Name | Engine | File |
 |---|---|---|---|
 | `#0` | Duotone Breathing ASCII Figures | WebGL1 GLSL | [`engines/shaders.js`](engines/shaders.js) |
@@ -24,17 +24,22 @@ Then open `http://localhost:8000` in your browser. It also works directly on **G
 | `#4` | GPU Infinite Mandelbrot + Floating HUD | WebGL1 GLSL | [`engines/shaders.js`](engines/shaders.js) |
 | `#5` | GPU Colored-ASCII Song Screensavers (7 modes) | WebGL1 GLSL | [`engines/shaders.js`](engines/shaders.js) |
 | `#6` | GPU 3D Infinite Tesseract Lattice | WebGL1 GLSL | [`engines/shaders.js`](engines/shaders.js) |
+| `#24` | Gilded Tarot Triptych — Knight, Maiden & Rogue | Canvas 2D | [`engines/triptych.js`](engines/triptych.js) |
 
 ### Liebespaar (`#7`)
 | # | Name | Author / Credit | Source |
 |---|---|---|---|
 | `#7` | Liebespaar — Gustav Klimt's *The Kiss* | Akshay Abraham / `@alpersahintech` | [`sources/liebespaar/`](sources/liebespaar/) |
 
-### `ascii_verse_code` (`#8`–`#9`)
+### `ascii_verse_code` (`#8`–`#9`, `#25`–`#28`)
 | # | Name | Author / Credit | Source |
 |---|---|---|---|
 | `#8` | `tv_girl.py` — Duotone Breathing Embrace | `thapasamir` / `@ascii.verse` | [`sources/ascii_verse_code/tv_girl.py`](sources/ascii_verse_code/tv_girl.py) |
 | `#9` | `rose_for_you.py` — 3D Gift Box, Rose & Particle Text | `thapasamir` / `@ascii.verse` | [`sources/ascii_verse_code/rose_for_you.py`](sources/ascii_verse_code/rose_for_you.py) |
+| `#25` | `Souvlaki` — Cover ASCII (`tv_girl` Engine) | `777` / `@ascii.verse` style | [`engines/ascii-verse.js`](engines/ascii-verse.js) |
+| `#26` | `Souvlaki Kinetic` — Animated ASCII Ensemble | `777` / `@ascii.verse` style | [`engines/ascii-verse.js`](engines/ascii-verse.js) |
+| `#27` | `Sunset Static` — Golden Shore Full-Detail ASCII | `777` / `@ascii.verse` style | [`engines/ascii-verse.js`](engines/ascii-verse.js) |
+| `#28` | `Sunset Kinetic` — Animated Sunrays & Waves | `777` / `@ascii.verse` style | [`engines/ascii-verse.js`](engines/ascii-verse.js) |
 
 ### `@dwcminh.ascii` (`#10`–`#23`)
 Each folder includes a smooth 24fps cropped VP9 preview under [`media/`](media/) plus the original Python source under [`sources/dwcminh-ascii-art/`](sources/dwcminh-ascii-art/):
@@ -61,10 +66,10 @@ Each folder includes a smooth 24fps cropped VP9 preview under [`media/`](media/)
 ```text
 777/
 ├── index.html                  # Standalone gallery UI
-├── styles.css                  # Dark-theme layout and responsive 24-card grid
-├── app.js                      # #0–#23 catalog, filters, stage theater, Grid Overview
-├── assets/                     # Cropped source texture for #8 (tv_girl.jpg)
-├── engines/                    # Modular WebGL1 & Canvas 2D renderers (#0–#9)
+├── styles.css                  # Dark-theme layout and responsive 29-card grid
+├── app.js                      # #0–#28 catalog, filters, stage theater, Grid Overview
+├── assets/                     # Source textures for #8 (tv_girl.jpg), #25–#26 (souvlaki.jpg), #27–#28 (sunset_beach.jpg)
+├── engines/                    # Modular WebGL1 & Canvas 2D renderers (#0–#9, #24–#28)
 ├── media/                      # 24fps VP9 clips & JPEG posters (#10–#23)
 └── sources/                    # Preserved source repos, licenses, and Python scripts
 ```

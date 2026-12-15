@@ -10,6 +10,30 @@
     };
   }
 
+  function bilinearSample(buf, tw, th, ux, uy, stride, outOffset, out) {
+    const x0 = Math.max(0, Math.min(tw - 1, Math.floor(ux)));
+    const y0 = Math.max(0, Math.min(th - 1, Math.floor(uy)));
+    const x1 = Math.max(0, Math.min(tw - 1, x0 + 1));
+    const y1 = Math.max(0, Math.min(th - 1, y0 + 1));
+    const fx = Math.min(1, Math.max(0, ux - x0));
+    const fy = Math.min(1, Math.max(0, uy - y0));
+    const w00 = (1 - fx) * (1 - fy);
+    const w10 = fx * (1 - fy);
+    const w01 = (1 - fx) * fy;
+    const w11 = fx * fy;
+    const i00 = y0 * tw + x0;
+    const i10 = y0 * tw + x1;
+    const i01 = y1 * tw + x0;
+    const i11 = y1 * tw + x1;
+    for (let c = 0; c < stride; c++) {
+      out[outOffset + c] =
+        buf[i00 * stride + c] * w00 +
+        buf[i10 * stride + c] * w10 +
+        buf[i01 * stride + c] * w01 +
+        buf[i11 * stride + c] * w11;
+    }
+  }
+
   const tvState = {
     ready: false,
     w: 240,
@@ -98,6 +122,7 @@
     ctx.font = `bold ${Math.max(8, Math.round(ch * 0.92))}px monospace`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     let lastKey = -1;
+    const sampleBuf = [0, 0, 0, 0, 0];
 
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
@@ -109,20 +134,13 @@
         const rx = ux - neckX, ry = uy - neckY;
         ux = neckX + rx * ca + ry * sa - 0.5;
         uy = neckY - rx * sa + ry * ca - 0.5;
-        const x0 = Math.max(0, Math.min(tw - 1, Math.floor(ux)));
-        const y0 = Math.max(0, Math.min(th - 1, Math.floor(uy)));
-        const x1 = Math.max(0, Math.min(tw - 1, x0 + 1));
-        const y1 = Math.max(0, Math.min(th - 1, y0 + 1));
-        const fx = Math.min(1, Math.max(0, ux - x0)), fy = Math.min(1, Math.max(0, uy - y0));
-        const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
-        const i00 = y0 * tw + x0, i10 = y0 * tw + x1, i01 = y1 * tw + x0, i11 = y1 * tw + x1;
-        let rr = tvState.rgb[i00 * 3] * w00 + tvState.rgb[i10 * 3] * w10 + tvState.rgb[i01 * 3] * w01 + tvState.rgb[i11 * 3] * w11;
-        let gg = tvState.rgb[i00 * 3 + 1] * w00 + tvState.rgb[i10 * 3 + 1] * w10 + tvState.rgb[i01 * 3 + 1] * w01 + tvState.rgb[i11 * 3 + 1] * w11;
-        let bb = tvState.rgb[i00 * 3 + 2] * w00 + tvState.rgb[i10 * 3 + 2] * w10 + tvState.rgb[i01 * 3 + 2] * w01 + tvState.rgb[i11 * 3 + 2] * w11;
-        const pk = tvState.pink[i00] * w00 + tvState.pink[i10] * w10 + tvState.pink[i01] * w01 + tvState.pink[i11] * w11;
-        const bl = tvState.blue[i00] * w00 + tvState.blue[i10] * w10 + tvState.blue[i01] * w01 + tvState.blue[i11] * w11;
-        const mod = 1 + lp * pk - lp * bl;
-        rr = Math.min(1.2, Math.max(0, rr * mod)); gg = Math.min(1.2, Math.max(0, gg * mod)); bb = Math.min(1.2, Math.max(0, bb * mod));
+        bilinearSample(tvState.rgb, tw, th, ux, uy, 3, 0, sampleBuf);
+        bilinearSample(tvState.pink, tw, th, ux, uy, 1, 3, sampleBuf);
+        bilinearSample(tvState.blue, tw, th, ux, uy, 1, 4, sampleBuf);
+        const mod = 1 + lp * sampleBuf[3] - lp * sampleBuf[4];
+        const rr = Math.min(1.2, Math.max(0, sampleBuf[0] * mod));
+        const gg = Math.min(1.2, Math.max(0, sampleBuf[1] * mod));
+        const bb = Math.min(1.2, Math.max(0, sampleBuf[2] * mod));
         const mx = Math.max(rr, gg, bb);
         const mxMod = mx > 0.08 ? 0.05 * (tvState.grain[gOff + pIdx] - 0.5) : 0;
         const dens = 0.015 + 0.6 * Math.pow(Math.min(1, Math.max(0, mx * 1.3 + mxMod)), 1.05);
@@ -138,6 +156,611 @@
         ctx.fillText(glyph, (i + 0.5) * cw, (j + 0.5) * ch);
       }
     }
+  };
+
+  const souvlakiState = {
+    ready: false,
+    w: 360,
+    h: 360,
+    rgb: null,
+    warm: null,
+    cool: null,
+    gridKey: "",
+    cols: 112,
+    rows: 70,
+    sub: 2,
+    X: null,
+    Y: null,
+    headMask: null,
+    grain: null,
+    jitter: null,
+  };
+
+  window.Showcase777.initSouvlaki = function (srcUrl, onReady) {
+    const im = new Image();
+    im.onload = () => {
+      const w = souvlakiState.w, h = souvlakiState.h;
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const cx = c.getContext("2d");
+      cx.drawImage(im, 0, 0, w, h);
+      const data = cx.getImageData(0, 0, w, h).data;
+      const n = w * h;
+      const rgb = new Float32Array(n * 3);
+      const warm = new Float32Array(n);
+      const cool = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const r = data[i * 4] / 255;
+        const g = data[i * 4 + 1] / 255;
+        const b = data[i * 4 + 2] / 255;
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        rgb[i * 3] = r; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = b;
+        warm[i] = Math.min(1, Math.max(0, (r - b) * 2.5));
+        cool[i] = Math.min(1, Math.max(0, (b - r) * 2.5 + Math.max(0, 0.35 - lum) * 0.5));
+      }
+      souvlakiState.rgb = rgb;
+      souvlakiState.warm = warm;
+      souvlakiState.cool = cool;
+      souvlakiState.ready = true;
+      if (onReady) onReady();
+    };
+    im.src = srcUrl;
+  };
+
+  function ensureSouvlakiGrid(cols, rows) {
+    const key = cols + "x" + rows;
+    if (souvlakiState.gridKey === key) return;
+    souvlakiState.gridKey = key;
+    souvlakiState.cols = cols;
+    souvlakiState.rows = rows;
+    const sub = souvlakiState.sub;
+    const sCols = cols * sub, sRows = rows * sub;
+    const sN = sCols * sRows;
+    const n = cols * rows;
+    const X = new Float32Array(sN);
+    const Y = new Float32Array(sN);
+    const headMask = new Float32Array(sN);
+    const scaleX = souvlakiState.w / sCols;
+    const scaleY = souvlakiState.h / sRows;
+    // Gentle regional mask centering foreground figure (bottom-right) for subtle tilt
+    const hx0 = 0.72 * souvlakiState.w, hy0 = 0.80 * souvlakiState.h;
+    const hrx = 0.32 * souvlakiState.w, hry = 0.28 * souvlakiState.h;
+    for (let r = 0; r < sRows; r++) {
+      for (let c = 0; c < sCols; c++) {
+        const idx = r * sCols + c;
+        const px = (c + 0.5) * scaleX;
+        const py = (r + 0.5) * scaleY;
+        X[idx] = px;
+        Y[idx] = py;
+        headMask[idx] = Math.pow(Math.min(1, Math.max(0, 1 - Math.hypot((px - hx0) / hrx, (py - hy0) / hry))), 0.8);
+      }
+    }
+    const rng = makeRng(37);
+    const grain = new Float32Array(24 * n);
+    for (let k = 0; k < grain.length; k++) grain[k] = rng();
+    const jitter = new Float32Array(n);
+    for (let k = 0; k < n; k++) jitter[k] = (rng() - 0.5) * 0.5;
+    souvlakiState.X = X;
+    souvlakiState.Y = Y;
+    souvlakiState.headMask = headMask;
+    souvlakiState.grain = grain;
+    souvlakiState.jitter = jitter;
+  }
+
+  window.Showcase777.drawSouvlakiFrame = function (ctx, w, h, time) {
+    ctx.fillStyle = "#060608";
+    ctx.fillRect(0, 0, w, h);
+    if (!souvlakiState.ready) return;
+    const cols = 112, rows = 70, sub = souvlakiState.sub;
+    ensureSouvlakiGrid(cols, rows);
+    const DURATION = 20.0;
+    const t = ((time % DURATION) + DURATION) % DURATION;
+    const TAU = Math.PI * 2;
+    const br = 0.5 - 0.5 * Math.cos((TAU * 4 * t) / DURATION);
+    const sc = 1 + 0.007 * br;
+    const lp = 0.09 * Math.sin((TAU * 2 * t) / DURATION);
+    const tw = souvlakiState.w, th = souvlakiState.h;
+    const cx0 = 0.48 * tw, cy0 = 0.54 * th;
+    const pivX = 0.68 * tw, pivY = 0.86 * th;
+    const dyBreath = 1.1 * br;
+    const gOff = (Math.floor(t * 12) % 24) * cols * rows;
+    const topIdx = RAMP_TV.length - 1;
+    const cw = w / cols, ch = h / rows;
+    const sCols = cols * sub;
+    const invSubArea = 1 / (sub * sub);
+    const sampleBuf = [0, 0, 0, 0, 0];
+
+    ctx.font = `bold ${Math.max(7, Math.round(ch * 0.94))}px monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    let lastKey = -1;
+
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        let rr = 0, gg = 0, bb = 0, wm = 0, cm = 0;
+        let pR = 0, pG = 0, pB = 0, pLum = 0;
+        for (let sj = 0; sj < sub; sj++) {
+          const sr = j * sub + sj;
+          for (let si = 0; si < sub; si++) {
+            const pIdx = sr * sCols + (i * sub + si);
+            let ux = cx0 + (souvlakiState.X[pIdx] - cx0) / sc;
+            let uy = cy0 + (souvlakiState.Y[pIdx] - cy0) / sc + dyBreath;
+            const ang = -0.008 * br * souvlakiState.headMask[pIdx];
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const rx = ux - pivX, ry = uy - pivY;
+            ux = pivX + rx * ca + ry * sa - 0.5;
+            uy = pivY - rx * sa + ry * ca - 0.5;
+            bilinearSample(souvlakiState.rgb, tw, th, ux, uy, 3, 0, sampleBuf);
+            bilinearSample(souvlakiState.warm, tw, th, ux, uy, 1, 3, sampleBuf);
+            bilinearSample(souvlakiState.cool, tw, th, ux, uy, 1, 4, sampleBuf);
+            const sr0 = sampleBuf[0], sg0 = sampleBuf[1], sb0 = sampleBuf[2];
+            rr += sr0; gg += sg0; bb += sb0;
+            wm += sampleBuf[3]; cm += sampleBuf[4];
+            const sLum = 0.299 * sr0 + 0.587 * sg0 + 0.114 * sb0;
+            if (sLum > pLum) { pLum = sLum; pR = sr0; pG = sg0; pB = sb0; }
+          }
+        }
+        rr *= invSubArea; gg *= invSubArea; bb *= invSubArea;
+        wm *= invSubArea; cm *= invSubArea;
+
+        // Preserve thin high-contrast features (e.g. "slowdive • souvlaki", highlights, eyelashes)
+        const meanLum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+        const edgeBoost = Math.min(0.42, Math.max(0, (pLum - meanLum - 0.08) * 1.4));
+        rr = rr + (pR - rr) * edgeBoost;
+        gg = gg + (pG - gg) * edgeBoost;
+        bb = bb + (pB - bb) * edgeBoost;
+
+        const mod = 1 + lp * wm - lp * cm;
+        rr = Math.min(1, Math.max(0, rr * mod));
+        gg = Math.min(1, Math.max(0, gg * mod));
+        bb = Math.min(1, Math.max(0, bb * mod));
+
+        const cIdx = j * cols + i;
+        const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+        const mx = Math.max(rr, gg, bb);
+        const base = 0.68 * lum + 0.32 * mx;
+        const gMod = base > 0.05 ? 0.028 * (souvlakiState.grain[gOff + cIdx] - 0.5) : 0;
+        const tone = Math.min(1, Math.max(0, (base + gMod - 0.015) / 0.97));
+        const dens = Math.pow(tone, 0.72);
+        if (dens < 0.018) continue;
+
+        const jit = dens > 0.07 ? souvlakiState.jitter[cIdx] : 0;
+        const glyph = RAMP_TV[Math.max(1, Math.min(topIdx, Math.round(dens * topIdx + jit)))];
+        if (glyph === " ") continue;
+
+        const cr = Math.round(Math.min(1, Math.pow(rr, 0.78) * 1.05) * 255) & 252;
+        const cg = Math.round(Math.min(1, Math.pow(gg, 0.78) * 1.05) * 255) & 252;
+        const cb = Math.round(Math.min(1, Math.pow(bb, 0.78) * 1.05) * 255) & 252;
+        const key = (cr << 16) | (cg << 8) | cb;
+        if (key !== lastKey) { lastKey = key; ctx.fillStyle = `rgb(${cr},${cg},${cb})`; }
+        ctx.fillText(glyph, (i + 0.5) * cw, (j + 0.5) * ch);
+      }
+    }
+  };
+
+  const kineticSeeds = (function () {
+    const rng = makeRng(777);
+    return Array.from({ length: 56 }, () => ({
+      x0: rng() * 112,
+      y0: rng() * 70,
+      vx: 2.2 + rng() * 4.5,
+      vy: -(1.4 + rng() * 3.2),
+      phase: rng() * Math.PI * 2,
+      kind: Math.floor(rng() * 4),
+    }));
+  })();
+
+  window.Showcase777.drawSouvlakiKineticFrame = function (ctx, w, h, time) {
+    ctx.fillStyle = "#060608";
+    ctx.fillRect(0, 0, w, h);
+    if (!souvlakiState.ready) return;
+    const cols = 112, rows = 70, sub = souvlakiState.sub;
+    ensureSouvlakiGrid(cols, rows);
+    const DURATION = 20.0;
+    const t = ((time % DURATION) + DURATION) % DURATION;
+    const TAU = Math.PI * 2;
+    const br = 0.5 - 0.5 * Math.cos((TAU * 4 * t) / DURATION);
+    const swayX = 3.2 * Math.sin(t * 1.05);
+    const swayY = 2.2 * Math.cos(t * 0.85);
+    const sc = 1 + 0.018 * br;
+    const lp = 0.14 * Math.sin((TAU * 2 * t) / DURATION);
+    const tw = souvlakiState.w, th = souvlakiState.h;
+    const cx0 = 0.48 * tw, cy0 = 0.54 * th;
+    const pivX = 0.68 * tw, pivY = 0.86 * th;
+    const gOff = (Math.floor(t * 14) % 24) * cols * rows;
+    const topIdx = RAMP_TV.length - 1;
+    const cw = w / cols, ch = h / rows;
+    const sCols = cols * sub;
+    const invSubArea = 1 / (sub * sub);
+    const sampleBuf = [0, 0, 0, 0, 0];
+
+    // Traveling scan-echo band and caption spotlight
+    const scanRow = ((t * 18) % (rows + 18)) - 9;
+    const spotCol = ((t * 20) % 76) - 10;
+    const introProg = Math.min(1, t / 0.85);
+
+    ctx.font = `bold ${Math.max(7, Math.round(ch * 0.94))}px monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    let lastKey = -1;
+
+    for (let j = 0; j < rows; j++) {
+      const scanDist = Math.abs(j - scanRow);
+      const inBand = scanDist < 4.5;
+      const bandStrength = inBand ? (1 - scanDist / 4.5) : 0;
+      const rowWave = Math.sin(j * 0.28 - t * 3.4) * (1.2 + 3.8 * bandStrength);
+
+      for (let i = 0; i < cols; i++) {
+        // Diagonal materialization wave during opening 2s
+        const diag = (i / cols) * 0.55 + (j / rows) * 0.45;
+        const lock = Math.min(1, Math.max(0, (introProg * 1.28 - diag) * 4.5));
+        if (lock <= 0.02) continue;
+
+        let rr = 0, gg = 0, bb = 0, wm = 0, cm = 0;
+        let pR = 0, pG = 0, pB = 0, pLum = 0;
+        for (let sj = 0; sj < sub; sj++) {
+          const sr = j * sub + sj;
+          for (let si = 0; si < sub; si++) {
+            const pIdx = sr * sCols + (i * sub + si);
+            const hm = souvlakiState.headMask[pIdx];
+            let ux = cx0 + (souvlakiState.X[pIdx] - cx0) / sc + swayX * (0.4 + 0.9 * hm) + rowWave;
+            let uy = cy0 + (souvlakiState.Y[pIdx] - cy0) / sc + swayY * (0.4 + 0.8 * hm);
+            const ang = -0.024 * Math.sin(t * 1.4) * hm;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const rx = ux - pivX, ry = uy - pivY;
+            ux = pivX + rx * ca + ry * sa - 0.5;
+            uy = pivY - rx * sa + ry * ca - 0.5;
+            bilinearSample(souvlakiState.rgb, tw, th, ux, uy, 3, 0, sampleBuf);
+            bilinearSample(souvlakiState.warm, tw, th, ux, uy, 1, 3, sampleBuf);
+            bilinearSample(souvlakiState.cool, tw, th, ux, uy, 1, 4, sampleBuf);
+            const sr0 = sampleBuf[0], sg0 = sampleBuf[1], sb0 = sampleBuf[2];
+            rr += sr0; gg += sg0; bb += sb0;
+            wm += sampleBuf[3]; cm += sampleBuf[4];
+            const sLum = 0.299 * sr0 + 0.587 * sg0 + 0.114 * sb0;
+            if (sLum > pLum) { pLum = sLum; pR = sr0; pG = sg0; pB = sb0; }
+          }
+        }
+        rr *= invSubArea; gg *= invSubArea; bb *= invSubArea;
+        wm *= invSubArea; cm *= invSubArea;
+
+        const meanLum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+        const edgeBoost = Math.min(0.42, Math.max(0, (pLum - meanLum - 0.08) * 1.4));
+        rr = rr + (pR - rr) * edgeBoost;
+        gg = gg + (pG - gg) * edgeBoost;
+        bb = bb + (pB - bb) * edgeBoost;
+
+        // Traveling ASCII reverb wave & scan chromatic echo
+        const ripple = Math.sin(i * 0.16 - j * 0.11 - t * 3.1);
+        const mod = 1 + lp * wm - lp * cm + 0.10 * ripple;
+        rr = Math.min(1, Math.max(0, rr * mod + bandStrength * 0.16));
+        gg = Math.min(1, Math.max(0, gg * mod + bandStrength * 0.08));
+        bb = Math.min(1, Math.max(0, bb * mod + bandStrength * 0.22));
+
+        // Spotlight sweep over bottom-left "slowdive • souvlaki" caption
+        const inCaption = j >= 58 && j <= 65 && i >= 2 && i <= 58;
+        const spot = inCaption ? Math.max(0, 1 - Math.abs(i - spotCol) / 6.5) : 0;
+        if (spot > 0 && meanLum > 0.14) {
+          rr = Math.min(1, rr + spot * 0.35);
+          gg = Math.min(1, gg + spot * 0.30);
+          bb = Math.min(1, bb + spot * 0.18);
+        }
+
+        const cIdx = j * cols + i;
+        const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+        const mx = Math.max(rr, gg, bb);
+        const base = 0.68 * lum + 0.32 * mx;
+        const gMod = base > 0.05 ? 0.04 * (souvlakiState.grain[gOff + cIdx] - 0.5) : 0;
+        const waveMod = 0.11 * ripple * (0.3 + base);
+        const tone = Math.min(1, Math.max(0, (base + gMod + waveMod - 0.015) / 0.97));
+        const dens = Math.pow(tone, 0.72);
+        if (dens < 0.018) continue;
+
+        let glyph;
+        if (lock < 0.95) {
+          const scramble = "*+~=/\\#%@"[(Math.floor(t * 18 + i * 3 + j * 7) & 7)];
+          glyph = scramble;
+        } else {
+          const jit = souvlakiState.jitter[cIdx] + ripple * 2.1 + bandStrength * 4.0;
+          glyph = RAMP_TV[Math.max(1, Math.min(topIdx, Math.round(dens * topIdx + jit)))];
+        }
+        if (glyph === " ") continue;
+
+        const cr = Math.round(Math.min(1, Math.pow(rr, 0.76) * 1.06) * 255) & 252;
+        const cg = Math.round(Math.min(1, Math.pow(gg, 0.76) * 1.06) * 255) & 252;
+        const cb = Math.round(Math.min(1, Math.pow(bb, 0.76) * 1.06) * 255) & 252;
+        const key = (cr << 16) | (cg << 8) | cb;
+        if (key !== lastKey) { lastKey = key; ctx.fillStyle = `rgb(${cr},${cg},${cb})`; }
+        ctx.fillText(glyph, (i + 0.5) * cw, (j + 0.5) * ch);
+      }
+    }
+
+    // Animated drifting ASCII stardust & reverb embers
+    const sparkChars = ["*", "+", "~", "o"];
+    const sparkCols = ["#fde68a", "#fda4af", "#bae6fd", "#f8fafc"];
+    for (let k = 0; k < kineticSeeds.length; k++) {
+      const sp = kineticSeeds[k];
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + sp.phase);
+      if (pulse < 0.25) continue;
+      const sx = ((sp.x0 + t * sp.vx + Math.sin(t * 1.4 + sp.phase) * 2.5) % cols + cols) % cols;
+      const sy = ((sp.y0 + t * sp.vy) % rows + rows) % rows;
+      ctx.fillStyle = sparkCols[sp.kind];
+      ctx.fillText(sparkChars[pulse > 0.78 ? 0 : sp.kind], (Math.floor(sx) + 0.5) * cw, (Math.floor(sy) + 0.5) * ch);
+    }
+  };
+
+  const sunsetState = {
+    ready: false,
+    w: 360,
+    h: 423,
+    rgb: null,
+    warm: null,
+    cool: null,
+    gridKey: "",
+    cols: 108,
+    rows: 80,
+    sub: 2,
+    X: null,
+    Y: null,
+    personMask: null,
+    grain: null,
+    jitter: null,
+  };
+
+  const sunsetMotes = (function () {
+    const rng = makeRng(2728);
+    return Array.from({ length: 42 }, () => ({
+      x0: rng() * 108,
+      y0: rng() * 80,
+      vx: -(1.4 + rng() * 2.8),
+      vy: 0.6 + rng() * 1.6,
+      phase: rng() * Math.PI * 2,
+      ch: "*+.'"[Math.floor(rng() * 4)],
+    }));
+  })();
+
+  window.Showcase777.initSunset = function (srcUrl, onReady) {
+    const im = new Image();
+    im.onload = () => {
+      const w = sunsetState.w, h = sunsetState.h;
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const cx = c.getContext("2d");
+      cx.drawImage(im, 0, 0, w, h);
+      const data = cx.getImageData(0, 0, w, h).data;
+      const n = w * h;
+      const rgb = new Float32Array(n * 3);
+      const warm = new Float32Array(n);
+      const cool = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const r = data[i * 4] / 255;
+        const g = data[i * 4 + 1] / 255;
+        const b = data[i * 4 + 2] / 255;
+        rgb[i * 3] = r; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = b;
+        warm[i] = Math.min(1, Math.max(0, (r - b) * 2.2));
+        cool[i] = Math.min(1, Math.max(0, (g - r) * 2.6 + (b - r) * 1.8));
+      }
+      sunsetState.rgb = rgb;
+      sunsetState.warm = warm;
+      sunsetState.cool = cool;
+      sunsetState.ready = true;
+      if (onReady) onReady();
+    };
+    im.src = srcUrl;
+  };
+
+  function ensureSunsetGrid(cols, rows) {
+    const key = cols + "x" + rows;
+    if (sunsetState.gridKey === key) return;
+    sunsetState.gridKey = key;
+    sunsetState.cols = cols;
+    sunsetState.rows = rows;
+    const sub = sunsetState.sub;
+    const sCols = cols * sub, sRows = rows * sub;
+    const sN = sCols * sRows;
+    const n = cols * rows;
+    const X = new Float32Array(sN);
+    const Y = new Float32Array(sN);
+    const personMask = new Float32Array(sN);
+    const scaleX = sunsetState.w / sCols;
+    const scaleY = sunsetState.h / sRows;
+    for (let r = 0; r < sRows; r++) {
+      for (let c = 0; c < sCols; c++) {
+        const idx = r * sCols + c;
+        const px = (c + 0.5) * scaleX;
+        const py = (r + 0.5) * scaleY;
+        X[idx] = px;
+        Y[idx] = py;
+        const u = px / sunsetState.w, v = py / sunsetState.h;
+        // Soft mask over lower-half foreground figures for gentle breeze sway
+        const pL = Math.max(0, 1 - Math.hypot((u - 0.36) / 0.19, (v - 0.72) / 0.28));
+        const pR = Math.max(0, 1 - Math.hypot((u - 0.69) / 0.24, (v - 0.71) / 0.30));
+        personMask[idx] = Math.min(1, Math.max(pL, pR));
+      }
+    }
+    const rng = makeRng(840);
+    const grain = new Float32Array(24 * n);
+    for (let k = 0; k < grain.length; k++) grain[k] = rng();
+    const jitter = new Float32Array(n);
+    for (let k = 0; k < n; k++) jitter[k] = (rng() - 0.5) * 0.4;
+    sunsetState.X = X;
+    sunsetState.Y = Y;
+    sunsetState.personMask = personMask;
+    sunsetState.grain = grain;
+    sunsetState.jitter = jitter;
+  }
+
+  function renderSunset(ctx, w, h, time, animated) {
+    ctx.fillStyle = "#080705";
+    ctx.fillRect(0, 0, w, h);
+    if (!sunsetState.ready) return;
+
+    const cols = 108, rows = 80, sub = sunsetState.sub;
+    ensureSunsetGrid(cols, rows);
+    const DURATION = 20.0;
+    const t = animated ? ((time % DURATION) + DURATION) % DURATION : 0;
+    const TAU = Math.PI * 2;
+    const br = animated ? 0.5 - 0.5 * Math.cos((TAU * 4 * t) / DURATION) : 0;
+    const swayX = animated ? 1.5 * Math.sin(t * 1.1) : 0;
+    const swayY = animated ? 0.9 * Math.sin(t * 1.6) : 0;
+    const rayPulse = animated ? 0.85 + 0.22 * Math.sin(t * 2.2) : 1.0;
+
+    const tw = sunsetState.w, th = sunsetState.h;
+    const sCols = cols * sub;
+    const invSubArea = 1 / (sub * sub);
+    const cw = w / cols, ch = h / rows;
+    const topIdx = RAMP_TV.length - 1;
+    const gOff = animated ? (Math.floor(t * 12) % 24) * cols * rows : 0;
+    const sampleBuf = [0, 0, 0, 0, 0];
+
+    // Exact sun origin & visible diffraction sunray angles (radians)
+    const sunU = 0.675, sunV = 0.205, aspect = tw / th;
+    const rays = [
+      { ang: (43 * Math.PI) / 180, width: 0.020, strength: 1.0 },   // sharp down-right beam across waves
+      { ang: (68 * Math.PI) / 180, width: 0.024, strength: 0.65 },  // down-right across right figure's head
+      { ang: (102 * Math.PI) / 180, width: 0.036, strength: 0.72 }, // water specular glare column
+      { ang: (130 * Math.PI) / 180, width: 0.022, strength: 1.0 },  // main down-left beam through shoulder flare
+      { ang: (154 * Math.PI) / 180, width: 0.028, strength: 0.52 }, // lower-left ocean beam
+      { ang: (-142 * Math.PI) / 180, width: 0.030, strength: 0.48 },// upper-left sky ray
+      { ang: (-38 * Math.PI) / 180, width: 0.030, strength: 0.48 }, // upper-right sky ray
+    ];
+
+    ctx.font = `bold ${Math.max(7, Math.round(ch * 0.94))}px monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    let lastKey = -1;
+
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        let rr = 0, gg = 0, bb = 0, wm = 0, cm = 0;
+        let pR = 0, pG = 0, pB = 0, pLum = 0;
+        let mR = 2, mG = 2, mB = 2, mLum = 2;
+
+        for (let sj = 0; sj < sub; sj++) {
+          const sr = j * sub + sj;
+          for (let si = 0; si < sub; si++) {
+            const pIdx = sr * sCols + (i * sub + si);
+            const pm = sunsetState.personMask[pIdx];
+            const ux = sunsetState.X[pIdx] + swayX * pm;
+            const uy = sunsetState.Y[pIdx] + swayY * pm;
+            bilinearSample(sunsetState.rgb, tw, th, ux, uy, 3, 0, sampleBuf);
+            bilinearSample(sunsetState.warm, tw, th, ux, uy, 1, 3, sampleBuf);
+            bilinearSample(sunsetState.cool, tw, th, ux, uy, 1, 4, sampleBuf);
+            const sr0 = sampleBuf[0], sg0 = sampleBuf[1], sb0 = sampleBuf[2];
+            rr += sr0; gg += sg0; bb += sb0;
+            wm += sampleBuf[3]; cm += sampleBuf[4];
+            const sLum = 0.299 * sr0 + 0.587 * sg0 + 0.114 * sb0;
+            if (sLum > pLum) { pLum = sLum; pR = sr0; pG = sg0; pB = sb0; }
+            if (sLum < mLum) { mLum = sLum; mR = sr0; mG = sg0; mB = sb0; }
+          }
+        }
+        rr *= invSubArea; gg *= invSubArea; bb *= invSubArea;
+        wm *= invSubArea; cm *= invSubArea;
+
+        // Preserve both thin bright highlights (glasses frame, neck chain, shirt crest) and dark strokes
+        const meanLum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+        const hiBoost = Math.min(0.45, Math.max(0, (pLum - meanLum - 0.06) * 1.5));
+        const loBoost = Math.min(0.40, Math.max(0, (meanLum - mLum - 0.08) * 1.3));
+        if (hiBoost >= loBoost) {
+          rr += (pR - rr) * hiBoost; gg += (pG - gg) * hiBoost; bb += (pB - bb) * hiBoost;
+        } else {
+          rr += (mR - rr) * loBoost; gg += (mG - gg) * loBoost; bb += (mB - bb) * loBoost;
+        }
+
+        const u = (i + 0.5) / cols;
+        const v = (j + 0.5) / rows;
+        const horizonV = 0.258 - 0.045 * u;
+        const inSky = v < horizonV;
+
+        // Diffused sunburst bloom + long diagonal sunray alignment (no hard circle boundary)
+        const du = (u - sunU) * aspect;
+        const dv = v - sunV;
+        const distSun = Math.hypot(du, dv);
+        const ang = Math.atan2(dv, du);
+        const sunGlow = Math.exp(-(distSun * distSun) / 0.020) * 0.65 + Math.exp(-(distSun * distSun) / 0.0028) * 0.45;
+        const waterCore = Math.exp(-((u - 0.625) * (u - 0.625) * aspect * aspect + (v - 0.37) * (v - 0.37)) / 0.0038);
+
+        let rayBeam = 0;
+        let rayAngle = 0;
+        for (let rk = 0; rk < rays.length; rk++) {
+          let da = Math.abs(ang - rays[rk].ang);
+          if (da > Math.PI) da = TAU - da;
+          const b = Math.exp(-(da * da) / (rays[rk].width * rays[rk].width * 0.55)) * rays[rk].strength;
+          if (b > rayBeam) { rayBeam = b; rayAngle = rays[rk].ang; }
+        }
+        const rayAtten = Math.min(1, distSun * 6.0) * Math.exp(-distSun * 0.45);
+        const rayEnergy = rayBeam * rayAtten * rayPulse;
+        const rayWave = animated ? 0.5 + 0.5 * Math.sin(distSun * 24 - t * 3.6) : 0.5;
+
+        // Animated ocean wave shimmer (between horizon & shoreline, outside silhouettes)
+        const shoreV = 0.74 + 0.10 * u;
+        const inOcean = !inSky && v < shoreV && meanLum > 0.38;
+        const waveMotion = animated && inOcean
+          ? Math.sin(u * 26 - t * 2.2 + v * 14) * 0.08
+          : 0;
+
+        // Subtle animated prismatic flare breathing & sunlit boost along rays
+        const flarePulse = animated ? 1 + 0.12 * Math.sin(t * 2.0 + wm * 3 - cm * 3) * (wm + cm) : 1;
+        const beamGlow = (rayEnergy * 0.7 + sunGlow * 0.35 + waterCore * 0.45);
+        rr = Math.min(1, Math.max(0, rr * flarePulse + beamGlow * (0.20 + (animated ? 0.12 * rayWave : 0.06))));
+        gg = Math.min(1, Math.max(0, gg * flarePulse + beamGlow * (0.19 + (animated ? 0.10 * rayWave : 0.05))));
+        bb = Math.min(1, Math.max(0, bb * flarePulse + beamGlow * (0.12 + (animated ? 0.08 * rayWave : 0.03))));
+
+        const lum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+        const cIdx = j * cols + i;
+        const gMod = animated && lum > 0.06 ? 0.025 * (sunsetState.grain[gOff + cIdx] - 0.5) : 0;
+
+        let glyph;
+        if (rayEnergy > 0.24 && distSun > 0.055) {
+          // Crisp directional sunbeams cutting across sky, ocean waves, and silhouettes
+          const deg = ((rayAngle * 180) / Math.PI + 360) % 180;
+          const dirCh = deg < 72 ? "\\" : deg < 110 ? "|" : "/";
+          glyph = (animated && rayWave > 0.72 && rayEnergy > 0.38) ? "*" : (rayEnergy > 0.38 ? dirCh : "+");
+        } else if (waterCore > 0.45) {
+          glyph = waterCore > 0.75 ? "@" : (animated && rayWave > 0.65) ? "*" : "+";
+        } else if (inSky && lum > 0.88) {
+          // Continuous feathered sun bloom -> airy sky (no concentric ring artifact)
+          const bloom = Math.min(1, Math.max(0, sunGlow * 0.95 + (animated ? (rayWave - 0.5) * 0.06 : 0)));
+          const skyIdx = Math.max(2, Math.min(topIdx, Math.round(3 + Math.pow(bloom, 1.35) * (topIdx - 3))));
+          glyph = RAMP_TV[skyIdx];
+        } else {
+          const tone = Math.min(1, Math.max(0, lum * 0.92 + waveMotion + gMod));
+          const dens = Math.pow(tone, 0.80);
+          if (dens < 0.02) continue;
+          const jit = animated ? sunsetState.jitter[cIdx] : 0;
+          glyph = RAMP_TV[Math.max(1, Math.min(topIdx, Math.round(dens * topIdx + jit)))];
+        }
+        if (glyph === " ") continue;
+
+        // Preserve rich coastal shadows, warm sand, prismatic green/cyan/orange flare, and crisp sunbeams
+        const cr = Math.round(Math.min(1, Math.pow(rr, 0.86) * 1.04) * 255) & 252;
+        const cg = Math.round(Math.min(1, Math.pow(gg, 0.86) * 1.04) * 255) & 252;
+        const cb = Math.round(Math.min(1, Math.pow(bb, 0.86) * 1.04) * 255) & 252;
+        const key = (cr << 16) | (cg << 8) | cb;
+        if (key !== lastKey) { lastKey = key; ctx.fillStyle = `rgb(${cr},${cg},${cb})`; }
+        ctx.fillText(glyph, (i + 0.5) * cw, (j + 0.5) * ch);
+      }
+    }
+
+    // Animated drifting coastal sun-motes & wave sparkles (mode #28 only)
+    if (animated) {
+      for (let k = 0; k < sunsetMotes.length; k++) {
+        const m = sunsetMotes[k];
+        const pulse = 0.5 + 0.5 * Math.sin(t * 2.8 + m.phase);
+        if (pulse < 0.35) continue;
+        const mx = ((m.x0 + t * m.vx) % cols + cols) % cols;
+        const my = ((m.y0 + t * m.vy + Math.sin(t + m.phase) * 1.5) % rows + rows) % rows;
+        ctx.fillStyle = pulse > 0.78 ? "#fffbeb" : "#fde68a";
+        ctx.fillText(pulse > 0.8 ? "*" : m.ch, (Math.floor(mx) + 0.5) * cw, (Math.floor(my) + 0.5) * ch);
+      }
+    }
+  }
+
+  window.Showcase777.drawSunsetStaticFrame = function (ctx, w, h) {
+    renderSunset(ctx, w, h, 0, false);
+  };
+
+  window.Showcase777.drawSunsetAnimatedFrame = function (ctx, w, h, time) {
+    renderSunset(ctx, w, h, time, true);
   };
 
   const roseStatic = (function initRose() {
