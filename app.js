@@ -2,12 +2,13 @@
   const S = window.Showcase777;
 
   const GROUPS = [
-    { id: "all", label: "All (35)" },
+    { id: "all", label: "All (45)" },
     { id: "originals", label: "Originals (#0–#6, #24)" },
     { id: "liebespaar", label: "Liebespaar (#7)" },
-    { id: "ascii_verse", label: "ascii_verse (#8–#9, #25–#28)" },
+    { id: "ascii_verse", label: "ascii_verse (#8–#9, #25–#28, #35)" },
     { id: "dwcminh", label: "@dwcminh.ascii (#10–#23)" },
-    { id: "souvlaki_crt", label: "Souvlaki CRT (#29–#34)" }
+    { id: "souvlaki_crt", label: "Souvlaki CRT (#29–#34)" },
+    { id: "leo_code_art", label: "@leo.code.art (#36–#44)" }
   ];
 
   const DWCMINH_META = [
@@ -276,19 +277,19 @@
     title: "Golden Shore Silhouettes — Animated ASCII Water Waves",
     creator: "@777.ascii",
     source: "engines/ascii-verse.js",
-    summary: "Identical to #27 (108×80, original sunburst & rays), with a single 1-cell separating line between sky and ocean animated at 3 waves across the horizon (~, =, -) while the rest of the scene stays static.",
+    summary: "Kinetic ASCII version of #27 (108×80, 2×2 supersampled): the sky-water border moves as a single continuous rolling wave (~, =, -, _) along the tilted horizon, while the sun rays match the original photo's exact down-left and down-right diffraction streaks without artificial upward spokes.",
     swatches: [
       { hex: "#fef9c3", label: "Sunbeam" },
       { hex: "#4ade80", label: "Prism Flare" },
       { hex: "#f97316", label: "Amber Ring" },
-      { hex: "#94a3b8", label: "Water Border" },
+      { hex: "#cbd5e1", label: "Horizon Wave" },
       { hex: "#1c1810", label: "Silhouette" }
     ],
-    typography: "47-character ramp (108×80, 2×2 supersampled) with 3-wave horizon line.",
+    typography: "47-character ramp (108×80, 2×2 supersampled) with single-wave horizon border.",
     motifs: [
-      "Identical #27 sun, rays, ocean, silhouettes & lens flares",
-      "Single 1-row separating line between sky and ocean with 3 visible waves",
-      "Zero drift or distortion elsewhere in the scene"
+      "Single rolling ASCII wave (~, =, -, _) along the sky-water border",
+      "Photo-matched diagonal sun rays (41°, 137°, 113°, 29°) & water glint",
+      "Static #27 silhouettes, cigarette, glasses, sand & rainbow flares"
     ],
     runCmd: "",
     licenseNote: "Animated coastal ASCII study built in engines/ascii-verse.js."
@@ -381,6 +382,129 @@
     });
   });
 
+  DESIGNS.push({
+    id: 35,
+    group: "ascii_verse",
+    aspect: "sunset",
+    engine: "2d",
+    short: "#35 Sunset Kinetic II",
+    title: "Golden Shore Silhouettes — True-Detail Kinetic ASCII",
+    creator: "@777.ascii",
+    source: "engines/ascii-verse.js",
+    summary: "Ultra-HD 186×146 (27,156 cells, 1116×1314 native bitmap blitter) 2×3 sub-cell shape-matching kinetic ASCII reconstruction of ./assets/sunset_beach.jpg at full 855×1004 resolution: every silhouette edge, eyeglasses wire frame, diagonal cigarette, cupped lighter hand, silver neck chain, shirt print, rainbow prism flare, and golden sand grain is matched to its exact 6D glyph shape, paired with bright sunlit daylight sky and inverted #44 Han River perspective waves.",
+    swatches: [
+      { hex: "#fff6d1", label: "Sun Path" },
+      { hex: "#9bb0c4", label: "Slate Wave" },
+      { hex: "#34d399", label: "Prism Cyan" },
+      { hex: "#f5b963", label: "Amber Horizon" },
+      { hex: "#21190e", label: "Silhouette" }
+    ],
+    typography: "186×146 2×3 sub-cell shape-matched 6×9 bitmap ASCII (69-glyph atlas, 1116×1314 HD buffer).",
+    motifs: [
+      "2×3 sub-cell shape matching preserving eyeglasses lens, cigarette, fingers & silver neck chain",
+      "Inverted daylight #44 water: bright sunlit ocean with darker moving perspective waves",
+      "Pre-cached Uint32Array static foreground + fast bitmap blitter for smooth 30fps HD playback"
+    ],
+    runCmd: "",
+    licenseNote: "True-detail kinetic coastal ASCII reconstruction built in engines/ascii-verse.js."
+  });
+
+  const LEO_META = [
+    [
+      36, "LEO-CHRISTMAS", "square", "Christmas Tree",
+      "Christmas Tree in ASCII (christmas.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhCkfFozlg0/",
+      "Animated nocturnal ASCII Christmas tree with glowing ornaments, twinkling halo pulse, and gently drifting snowfall cropped cleanly from @leo.code.art's reel (Dec 16, 2026).",
+      [["#050608", "Night Void"], ["#22C55E", "Pine Green"], ["#FACC15", "Ornament Gold"], ["#F8FAFC", "Snowfall"]],
+      "Glowing ornament halo & layered ASCII pine snowfall"
+    ],
+    [
+      37, "LEO-HANGANG", "square", "Hangang Winter",
+      "Hangang Riverside Snow (hangang.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhCtWt_t0Hf/",
+      "Atmospheric winter riverside scene at Hangang featuring a snowy park bench, warm streetlamp, sitting cat, bridge span, and passing metro train cropped cleanly from @leo.code.art's reel (Dec 17, 2026).",
+      [["#0F172A", "Winter Dusk"], ["#93C5FD", "Snow Mist"], ["#FBBF24", "Lamp Glow"], ["#C2410C", "Cat Tabby"]],
+      "Riverside bridge, glowing streetlamp & seated cat"
+    ],
+    [
+      38, "LEO-FIREWORKS", "square", "Fireworks",
+      "Fireworks Festival in ASCII (fireworks.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhDCg14tGfs/",
+      "Golden chrysanthemum ASCII fireworks bursting over a glowing suspension bridge and waterfront city lights cropped cleanly from @leo.code.art's reel (Dec 17, 2026).",
+      [["#05060A", "Night Sky"], ["#FDE047", "Burst Gold"], ["#F97316", "Amber Trails"], ["#94A3B8", "Bridge Steel"]],
+      "Ascending rocket fuse & chrysanthemum bursts over skyline"
+    ],
+    [
+      39, "LEO-CANAL", "leoCanal", "Canal City",
+      "Canal City Hakata in ASCII (canal.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhDcSjMz6Ay/",
+      "Tall 180×156 colored ASCII night vista of Canal City Hakata featuring illuminated multi-story terraces, glowing canal walkway, and pink-violet fountain jets cropped from @leo.code.art's reel (Dec 17, 2026).",
+      [["#0A060E", "Night Shadow"], ["#F59E0B", "Warm Arcade"], ["#EC4899", "Fountain Pink"], ["#A855F7", "Neon Violet"]],
+      "Multi-level illuminated architecture & animated fountain jets"
+    ],
+    [
+      40, "LEO-WAVES", "leoWave", "ASCII Waves",
+      "Ocean Waves & Foam in ASCII (waves.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhFWFbMz2Wg/",
+      "Hypnotic top-down ASCII ocean surf breaking diagonally across dark wet sand with curling foam glyphs (` .:-~+ox0O8@`) cropped cleanly from @leo.code.art's reel (Dec 18, 2026).",
+      [["#040709", "Wet Sand"], ["#2DD4BF", "Surf Teal"], ["#67E8F9", "Seafoam"], ["#F1F5F9", "Whitewater"]],
+      "Diagonal breaking swell & high-contrast foam crest glyphs"
+    ],
+    [
+      41, "LEO-SAKURA", "leoTree", "Sakura Tree",
+      "Cherry Blossom in ASCII (sakura.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhGIcUczjRo/",
+      "Blooming pink ASCII cherry blossom tree swaying in the wind with drifting petals and twinkle highlights on pitch black cropped cleanly from @leo.code.art's reel (Dec 18, 2026).",
+      [["#050507", "Void"], ["#F9A8D4", "Blossom Pink"], ["#F472B6", "Deep Petal"], ["#78716C", "Bark"]],
+      "Seasonal blossom bloom cycle & drifting windborne petals"
+    ],
+    [
+      42, "LEO-SNOWLIGHT", "leoWave", "Snowlight",
+      "Snowfall & Streetlamp in ASCII (snowlight.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhGaW2Qz7xj/",
+      "Moody winter night ASCII study of a flickering streetlamp, utility pole, overhead power lines, and falling snow (` .,:+*oxO@`) cropped cleanly from @leo.code.art's reel (Dec 18, 2026).",
+      [["#030406", "Winter Black"], ["#FEF3C7", "Lamp Core"], ["#F59E0B", "Warm Flicker"], ["#CBD5E1", "Power Lines"]],
+      "Flickering streetlamp glow halo & dense layered snowfall"
+    ],
+    [
+      43, "LEO-GINKGO", "leoTree", "Ginkgo Tree",
+      "Autumn Ginkgo Tree in ASCII (ginkgo.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhHym9DTLFS/",
+      "Golden autumn ASCII ginkgo tree shedding shimmering leaves into the ground drift on a pitch-black canvas cropped cleanly from @leo.code.art's reel (Dec 18, 2026).",
+      [["#060503", "Void"], ["#FACC15", "Ginkgo Gold"], ["#CA8A04", "Deep Amber"], ["#A8A29E", "Trunk"]],
+      "Autumn breeze leaf-fall & settled glowing leaf carpet"
+    ],
+    [
+      44, "LEO-HANRIVER", "leoWave", "Han River",
+      "Han River Twilight in ASCII (hanriver.py)",
+      "https://www.instagram.com/leo.code.art/reel/DhIgucdz5lu/",
+      "Newest @leo.code.art reel (Dec 19, 2026): shimmering golden sun reflection across twilight Han River water framed by dark silhouettes and horizontal ASCII ripples.",
+      [["#06070B", "Twilight"], ["#FDE68A", "Sun Path"], ["#F59E0B", "Gold Glint"], ["#475569", "River Slate"]],
+      "Shimmering sun column reflection over horizontal river ripples"
+    ]
+  ];
+
+  LEO_META.forEach(([id, slug, aspect, shortTitle, title, url, summary, swatches, motif]) => {
+    DESIGNS.push({
+      id,
+      group: "leo_code_art",
+      aspect,
+      engine: "video",
+      short: `#${id} ${shortTitle}`,
+      title,
+      creator: "@leo.code.art",
+      source: url,
+      summary,
+      swatches: swatches.map(([hex, label]) => ({ hex, label })),
+      typography: "Cropped 24fps VP9 preview from @leo.code.art's public Instagram reel (editor pane removed).",
+      motifs: [motif, "Original Python helper modules are not published in the reel snippet", "24fps VP9 WebM hardware-friendly loop"],
+      runCmd: "",
+      licenseNote: `All credit to @leo.code.art (Instagram reel ${url}). Scrolling reel snippets reference private helper modules, so these entries are preserved as cropped visual previews.`,
+      video: `./media/${slug}.webm`,
+      poster: `./media/${slug}.jpg`
+    });
+  });
+
   const frameShell = document.getElementById("frame-shell");
   const glCanvas = document.getElementById("webgl-canvas");
   const hudCanvas = document.getElementById("hud-canvas");
@@ -425,7 +549,7 @@
   });
 
   S.initSunset("./assets/sunset_beach.jpg", () => {
-    if (!isGrid && (activeId === 27 || activeId === 28)) renderStageOnce();
+    if (!isGrid && (activeId === 27 || activeId === 28 || activeId === 35)) renderStageOnce();
     if (isGrid) renderGridOverview();
   });
 
@@ -463,6 +587,8 @@
       S.drawSunsetStaticFrame(hCtx, w, h);
     } else if (id === 28) {
       S.drawSunsetAnimatedFrame(hCtx, w, h, t);
+    } else if (id === 35) {
+      S.drawSunsetKineticV2Frame(hCtx, w, h, t);
     }
   }
 
@@ -474,6 +600,9 @@
     if (aspect === "tarot") return "frame-shell aspect-tarot";
     if (aspect === "sync96") return "frame-shell aspect-sync96";
     if (aspect === "crt868") return "frame-shell aspect-crt868";
+    if (aspect === "leoCanal") return "frame-shell aspect-leo-canal";
+    if (aspect === "leoWave") return "frame-shell aspect-leo-wave";
+    if (aspect === "leoTree") return "frame-shell aspect-leo-tree";
     if (aspect === "dwc") return "frame-shell aspect-dwc";
     if (aspect === "4/3") return "frame-shell aspect-4-3";
     return "frame-shell aspect-wide";
@@ -482,7 +611,9 @@
   function sizeActiveStage(d) {
     frameShell.className = aspectClassFor(d.aspect);
     const rect = frameShell.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = d.id === 35
+      ? Math.min(Math.max(window.devicePixelRatio || 1, 1.8), 2.0)
+      : Math.min(window.devicePixelRatio || 1, 1.5);
     const fbW = d.aspect === "portrait" ? 400 : d.aspect === "kiss" ? 540 : d.aspect === "square" ? 540 : d.aspect === "sunset" ? 480 : d.aspect === "tarot" ? 450 : d.aspect === "sync96" ? 480 : d.aspect === "crt868" ? 600 : d.aspect === "dwc" ? 450 : d.aspect === "4/3" ? 600 : 720;
     const fbH = d.aspect === "portrait" ? 620 : d.aspect === "kiss" ? 558 : d.aspect === "square" ? 540 : d.aspect === "sunset" ? 564 : d.aspect === "tarot" ? 620 : d.aspect === "sync96" ? 531 : d.aspect === "crt868" ? 484 : d.aspect === "dwc" ? 540 : d.aspect === "4/3" ? 450 : 450;
     const w = Math.max(320, Math.round((rect.width || fbW) * dpr));
@@ -604,6 +735,7 @@
   }
 
   function renderFilters() {
+    if (!filterBar) return;
     filterBar.innerHTML = "";
     for (const g of GROUPS) {
       const btn = document.createElement("button");
@@ -627,13 +759,20 @@
 
   function renderTabs() {
     tabStrip.innerHTML = "";
+    let activeBtn = null;
     for (const d of visibleDesigns()) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = (!isGrid && d.id === activeId) ? "tab active" : "tab";
+      const isActive = !isGrid && d.id === activeId;
+      btn.className = isActive ? "tab active" : "tab";
       btn.textContent = d.short;
+      btn.title = d.title;
       btn.addEventListener("click", () => selectDesign(d.id));
       tabStrip.appendChild(btn);
+      if (isActive) activeBtn = btn;
+    }
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ block: "nearest" });
     }
   }
 
@@ -734,7 +873,7 @@
     isGrid = !isGrid;
     stageView.classList.toggle("hidden", isGrid);
     gridView.classList.toggle("hidden", !isGrid);
-    toggleGridBtn.textContent = isGrid ? "Back to Live Preview" : "Grid Overview (All 35)";
+    toggleGridBtn.textContent = isGrid ? "Back to Live Preview" : "Grid Overview (All 45)";
     if (isGrid) {
       if (!mediaVideo.paused) mediaVideo.pause();
       renderGridOverview();

@@ -1,6 +1,6 @@
 # 777
 
-An interactive showcase collecting **35 generative visual designs (`#0`–`#34`)** spanning WebGL1 GLSL shaders, Canvas 2D typography animations, *Liebespaar* (Gustav Klimt's *The Kiss*), `ascii_verse_code`, `@dwcminh.ascii` artworks, and custom CRT ASCII portraits & video — all indexed by number (`#0`–`#34`) with group filters, live playback, and a 35-tile Grid Overview.
+An interactive showcase collecting **45 generative visual designs (`#0`–`#44`)** spanning WebGL1 GLSL shaders, Canvas 2D typography animations, *Liebespaar* (Gustav Klimt's *The Kiss*), `ascii_verse_code`, `@dwcminh.ascii` artworks, custom CRT ASCII portraits & video, and `@leo.code.art` reels — all indexed by number (`#0`–`#44`) with group filters, live playback, and a 45-tile Grid Overview.
 
 ## Quick Preview
 
@@ -12,7 +12,7 @@ python -m http.server 8000
 
 Then open `http://localhost:8000` in your browser. It also works directly on **GitHub Pages**.
 
-## Design Index (`#0`–`#34`)
+## Design Index (`#0`–`#44`)
 
 ### Originals (`#0`–`#6`, `#24`)
 | # | Name | Engine | File |
@@ -43,7 +43,7 @@ Original 24fps VP9 CRT ASCII animations rendered from Slowdive archival MVs & 19
 |---|---|---|---|
 | `#7` | Liebespaar — Gustav Klimt's *The Kiss* | Akshay Abraham / `@alpersahintech` | [`sources/liebespaar/`](sources/liebespaar/) |
 
-### `ascii_verse_code` (`#8`–`#9`, `#25`–`#28`)
+### `ascii_verse_code` (`#8`–`#9`, `#25`–`#28`, `#35`)
 | # | Name | Author / Credit | Source |
 |---|---|---|---|
 | `#8` | `tv_girl.py` — Duotone Breathing Embrace | `thapasamir` / `@ascii.verse` | [`sources/ascii_verse_code/tv_girl.py`](sources/ascii_verse_code/tv_girl.py) |
@@ -52,6 +52,7 @@ Original 24fps VP9 CRT ASCII animations rendered from Slowdive archival MVs & 19
 | `#26` | `Souvlaki Kinetic` — Animated ASCII Ensemble | `777` / `@ascii.verse` style | [`engines/ascii-verse.js`](engines/ascii-verse.js) |
 | `#27` | `Sunset Static` — Golden Shore Full-Detail ASCII | `777` / `@ascii.verse` style | [`engines/ascii-verse.js`](engines/ascii-verse.js) |
 | `#28` | `Sunset Kinetic` — Animated Sunrays & Waves | `777` / `@ascii.verse` style | [`engines/ascii-verse.js`](engines/ascii-verse.js) |
+| `#35` | `Sunset Kinetic II` — True-Detail Kinetic ASCII (Sobel + Single-Wave Horizon) | `777` / `@ascii.verse` style | [`engines/ascii-verse.js`](engines/ascii-verse.js) |
 
 ### `@dwcminh.ascii` (`#10`–`#23`)
 Each folder includes a smooth 24fps cropped VP9 preview under [`media/`](media/) plus the original Python source under [`sources/dwcminh-ascii-art/`](sources/dwcminh-ascii-art/):
@@ -73,16 +74,31 @@ Each folder includes a smooth 24fps cropped VP9 preview under [`media/`](media/)
 | `#22` | Synchronicity | [`synchronicity.py`](sources/dwcminh-ascii-art/SYNCHRONICITY/synchronicity.py) | [`media/SYNCHRONICITY.webm`](media/SYNCHRONICITY.webm) |
 | `#23` | Universe | [`universe.py`](sources/dwcminh-ascii-art/UNIVERSE/universe.py) | [`media/UNIVERSE.webm`](media/UNIVERSE.webm) |
 
+### `@leo.code.art` (`#36`–`#44`)
+Cropped 24fps VP9 previews imported from [`@leo.code.art`](https://www.instagram.com/leo.code.art/) public Instagram reels (bottom editor pane removed; `doom.py` excluded):
+
+| # | Piece | Reel | Video Preview |
+|---|---|---|---|
+| `#36` | Christmas Tree (`christmas.py`) | [DhCkfFozlg0](https://www.instagram.com/leo.code.art/reel/DhCkfFozlg0/) | [`media/LEO-CHRISTMAS.webm`](media/LEO-CHRISTMAS.webm) |
+| `#37` | Hangang Winter (`hangang.py`) | [DhCtWt_t0Hf](https://www.instagram.com/leo.code.art/reel/DhCtWt_t0Hf/) | [`media/LEO-HANGANG.webm`](media/LEO-HANGANG.webm) |
+| `#38` | Fireworks (`fireworks.py`) | [DhDCg14tGfs](https://www.instagram.com/leo.code.art/reel/DhDCg14tGfs/) | [`media/LEO-FIREWORKS.webm`](media/LEO-FIREWORKS.webm) |
+| `#39` | Canal City (`canal.py`) | [DhDcSjMz6Ay](https://www.instagram.com/leo.code.art/reel/DhDcSjMz6Ay/) | [`media/LEO-CANAL.webm`](media/LEO-CANAL.webm) |
+| `#40` | ASCII Waves (`waves.py`) | [DhFWFbMz2Wg](https://www.instagram.com/leo.code.art/reel/DhFWFbMz2Wg/) | [`media/LEO-WAVES.webm`](media/LEO-WAVES.webm) |
+| `#41` | Sakura Tree (`sakura.py`) | [DhGIcUczjRo](https://www.instagram.com/leo.code.art/reel/DhGIcUczjRo/) | [`media/LEO-SAKURA.webm`](media/LEO-SAKURA.webm) |
+| `#42` | Snowlight (`snowlight.py`) | [DhGaW2Qz7xj](https://www.instagram.com/leo.code.art/reel/DhGaW2Qz7xj/) | [`media/LEO-SNOWLIGHT.webm`](media/LEO-SNOWLIGHT.webm) |
+| `#43` | Ginkgo Tree (`ginkgo.py`) | [DhHym9DTLFS](https://www.instagram.com/leo.code.art/reel/DhHym9DTLFS/) | [`media/LEO-GINKGO.webm`](media/LEO-GINKGO.webm) |
+| `#44` | Han River (`hanriver.py`) | [DhIgucdz5lu](https://www.instagram.com/leo.code.art/reel/DhIgucdz5lu/) | [`media/LEO-HANRIVER.webm`](media/LEO-HANRIVER.webm) |
+
 ## Repository Structure
 
 ```text
 777/
 ├── index.html                  # Standalone gallery UI
-├── styles.css                  # Dark-theme layout and responsive 35-card grid
-├── app.js                      # #0–#34 catalog, filters, stage theater, Grid Overview
-├── assets/                     # Source textures for #8 (tv_girl.jpg), #25–#26 (souvlaki.jpg), #27–#28 (sunset_beach.jpg)
-├── engines/                    # Modular WebGL1 & Canvas 2D renderers (#0–#9, #24–#28)
-├── media/                      # 24fps VP9 clips & JPEG posters (#10–#23, #29–#34)
+├── styles.css                  # Dark-theme layout and responsive 45-card grid
+├── app.js                      # #0–#44 catalog, filters, stage theater, Grid Overview
+├── assets/                     # Source textures for #8 (tv_girl.jpg), #25–#26 (souvlaki.jpg), #27–#28, #35 (sunset_beach.jpg)
+├── engines/                    # Modular WebGL1 & Canvas 2D renderers (#0–#9, #24–#28, #35)
+├── media/                      # 24fps VP9 clips & JPEG posters (#10–#23, #29–#34, #36–#44)
 └── sources/                    # Preserved source repos, licenses, and generators (`souvlaki_ascii/`, `liebespaar/`, `ascii_verse_code/`, `dwcminh-ascii-art/`)
 ```
 

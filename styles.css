@@ -23,7 +23,7 @@ body {
 }
 .hidden { display: none !important; }
 .wrap {
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 20px 24px 36px;
   display: flex;
@@ -82,26 +82,62 @@ body {
   color: var(--primary-foreground);
   border-color: transparent;
 }
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.workspace-main { min-width: 0; }
+@media (min-width: 1024px) {
+  .workspace-layout { grid-template-columns: minmax(0, 1fr) 230px; }
+}
+.tab-sidebar {
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+}
+@media (min-width: 1024px) {
+  .tab-sidebar {
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+  }
+}
 .tab-strip {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  white-space: nowrap;
-  padding-bottom: 6px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 }
+.tab-strip::-webkit-scrollbar { width: 6px; }
+.tab-strip::-webkit-scrollbar-track { background: transparent; }
+.tab-strip::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.20);
+  border-radius: 999px;
+}
+.tab-strip::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.34); }
 .tab {
-  padding: 6px 12px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 500;
-  border: 1px solid var(--border);
-  background: var(--card);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--muted-foreground);
   cursor: pointer;
   flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.tab:hover { color: var(--foreground); }
+.tab:hover { color: var(--foreground); background: rgba(255, 255, 255, 0.05); }
 .tab.active {
   background: var(--primary);
   color: var(--primary-foreground);
@@ -110,11 +146,8 @@ body {
 .stage-view {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
+  gap: 16px;
   align-items: start;
-}
-@media (min-width: 1024px) {
-  .stage-view { grid-template-columns: 7fr 5fr; }
 }
 .card {
   background: var(--card);
@@ -186,10 +219,13 @@ body {
 .aspect-portrait { max-width: 400px; aspect-ratio: 9 / 14; }
 .aspect-kiss { max-width: 540px; aspect-ratio: 720 / 744; }
 .aspect-square { max-width: 540px; aspect-ratio: 1 / 1; }
-.aspect-sunset { max-width: 480px; aspect-ratio: 855 / 1004; }
+.aspect-sunset { max-width: 620px; aspect-ratio: 855 / 1004; }
 .aspect-tarot { max-width: 450px; aspect-ratio: 743 / 1024; }
 .aspect-sync96 { max-width: 480px; aspect-ratio: 868 / 960; }
 .aspect-crt868 { max-width: 600px; aspect-ratio: 868 / 700; }
+.aspect-leo-canal { max-width: 440px; aspect-ratio: 480 / 622; }
+.aspect-leo-wave { max-width: 480px; aspect-ratio: 480 / 538; }
+.aspect-leo-tree { max-width: 500px; aspect-ratio: 480 / 510; }
 .aspect-dwc { max-width: 450px; aspect-ratio: 5 / 6; }
 .aspect-4-3 { max-width: 620px; aspect-ratio: 4 / 3; }
 .aspect-wide { max-width: 100%; aspect-ratio: 16 / 10; }

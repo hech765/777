@@ -3,27 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>777 — Generative Visual Showcase (#0–#34)</title>
-  <link rel="stylesheet" href="./styles.css?v=39" />
+  <title>777 — Generative Visual Showcase (#0–#44)</title>
+  <link rel="stylesheet" href="./styles.css?v=44" />
 </head>
 <body>
   <div class="wrap">
     <header class="header">
       <div>
-        <h1>777 — Master Design Index (#0–#34)</h1>
-        <p>35 generative WebGL, Canvas 2D, and ASCII animations numbered #0 through #34.</p>
+        <h1>777 — Master Design Index (#0–#44)</h1>
+        <p>45 generative WebGL, Canvas 2D, and ASCII animations numbered #0 through #44.</p>
       </div>
       <div class="header-actions">
         <button id="prev-btn" type="button" class="btn">← Prev</button>
         <button id="next-btn" type="button" class="btn">Next →</button>
-        <button id="toggle-grid-btn" type="button" class="btn btn-primary">Grid Overview (All 35)</button>
+        <button id="toggle-grid-btn" type="button" class="btn btn-primary">Grid Overview (All 45)</button>
       </div>
     </header>
 
-    <div id="filter-bar" class="filter-bar"></div>
-    <nav id="tab-strip" class="tab-strip" aria-label="Numbered designs 0 to 34"></nav>
-
-    <section id="stage-view" class="stage-view">
+    <div class="workspace-layout">
+      <main class="workspace-main">
+        <section id="stage-view" class="stage-view">
       <div class="card">
         <div class="card-head">
           <div class="card-head-left">
@@ -112,14 +111,24 @@
       </aside>
     </section>
 
-    <section id="grid-view" class="grid-view hidden"></section>
+        <section id="grid-view" class="grid-view hidden"></section>
+      </main>
+
+      <aside class="card tab-sidebar" aria-label="Design index">
+        <div class="card-head">
+          <span class="title-truncate">Designs (#0–#44)</span>
+          <span class="mono-muted">45</span>
+        </div>
+        <nav id="tab-strip" class="tab-strip" aria-label="Numbered designs 0 to 44"></nav>
+      </aside>
+    </div>
   </div>
 
   <script src="./engines/shaders.js?v=25"></script>
   <script src="./engines/canvas2d.js?v=25"></script>
   <script src="./engines/liebespaar.js?v=25"></script>
   <script src="./engines/triptych.js?v=25"></script>
-  <script src="./engines/ascii-verse.js?v=37"></script>
-  <script src="./app.js?v=39"></script>
+  <script src="./engines/ascii-verse.js?v=49"></script>
+  <script src="./app.js?v=46"></script>
 </body>
 </html>
