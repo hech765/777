@@ -1373,24 +1373,26 @@
         const sunWash = Math.exp(-(dSun * dSun) / 0.35) * 0.26;
 
         let rayCore = 0, rayHalo = 0, rayGk = gkSlash, rayPrism = 0;
-        if (sdv > 0.012 && v < 0.51) {
+        const absSdv = Math.abs(sdv);
+        if (absSdv > 0.012 && v < 0.51) {
           for (let rk = 0; rk < PHOTO_RAYS.length; rk++) {
             const pr = PHOTO_RAYS[rk];
-            if (v > pr.vEnd + 0.03) continue;
+            const raySpan = sdv > 0 ? (pr.vEnd - sunV) : Math.min(pr.vEnd - sunV, 0.195);
+            if (absSdv > raySpan + 0.03) continue;
             const uLine = sunU + pr.slopeU * sdv;
             const dPerp = Math.abs(u - uLine) / Math.hypot(1, pr.slopeU);
-            const diverge = 0.80 + sdv * 1.35;
+            const diverge = 0.80 + absSdv * 1.35;
             const wCore = pr.halfW * diverge;
             const wHalo = pr.haloW * diverge;
-            const fadeIn = clamp01((sdv - 0.012) / 0.028);
-            const fadeOut = Math.max(0, 1 - Math.pow(Math.max(0, sdv / (pr.vEnd - sunV)), 1.9));
-            const shimmer = 0.91 + 0.09 * Math.sin(t * wRate3 + rk * 1.7 - sdv * 18.0);
+            const fadeIn = clamp01((absSdv - 0.012) / 0.028);
+            const fadeOut = Math.max(0, 1 - Math.pow(Math.max(0, absSdv / raySpan), 1.85));
+            const shimmer = 0.91 + 0.09 * Math.sin(t * wRate3 + rk * 1.7 - absSdv * 18.0);
             const cVal = Math.exp(-(dPerp * dPerp) / (wCore * wCore)) * pr.strength * fadeIn * fadeOut * shimmer;
             const hVal = Math.exp(-(dPerp * dPerp) / (wHalo * wHalo)) * pr.strength * fadeIn * fadeOut * shimmer;
             if (cVal > rayCore) {
               rayCore = cVal;
               rayGk = pr.gk;
-              if (pr.prismV > 0) {
+              if (sdv > 0 && pr.prismV > 0) {
                 const pv = Math.abs(v - pr.prismV);
                 rayPrism = Math.exp(-(pv * pv) / 0.00045) * cVal;
               } else {
@@ -1408,18 +1410,18 @@
         let rr = 0, gg = 0, bb = 0;
 
         if (cls === 0) {
-          // Dense sunlit coastal sky: smooth clear sky-blue on top-left fading seamlessly into golden sun glow (zero sparse dots!)
+          // Dense sunlit coastal sky: smooth clear sky-blue on top-left fading seamlessly into golden sun glow + symmetric upward rays
           const hDist = Math.max(0, hRow - j);
           const hHaze = Math.exp(-Math.pow(hDist / 18.0, 1.25)) * 0.24;
-          const skyE = 0.72 + sunWash * 0.18 + sunHalo * 0.26 + sunCore * 0.36 + hHaze * 0.18 + rayHalo * 0.16 + (noise - 0.5) * 0.06;
-          if (rayCore > 0.65 && sdv > 0.022) {
+          const skyE = 0.72 + sunWash * 0.18 + sunHalo * 0.26 + sunCore * 0.36 + hHaze * 0.18 + rayHalo * 0.22 + rayCore * 0.25 + (noise - 0.5) * 0.06;
+          if (rayCore > 0.60 && absSdv > 0.024) {
             gk = (rayCore > 0.86 && Math.sin(t * wRate5 + i * 1.3 + j * 0.9) > 0.70) ? gkStar : rayGk;
-            rr = 1.0; gg = 0.99; bb = 0.92;
+            rr = 1.0; gg = 0.99; bb = 0.90;
           } else {
             const sIdx = Math.max(7, Math.min(SKY_TOP, Math.round(clamp01(skyE) * SKY_TOP)));
             gk = skyIdx[sIdx];
-            // Clear coastal sky-blue in top-left -> warm pale ivory-gold toward horizon & sun
-            const wm = clamp01(sunCore * 1.35 + sunHalo * 1.15 + sunWash * 0.85 + hHaze * 0.95 + rayHalo * 0.55);
+            // Clear coastal sky-blue in top-left -> warm pale ivory-gold toward horizon, sun & upward rays
+            const wm = clamp01(sunCore * 1.35 + sunHalo * 1.15 + sunWash * 0.85 + hHaze * 0.95 + rayHalo * 0.78 + rayCore * 0.90);
             const blueR = 0.52, blueG = 0.75, blueB = 0.98;
             const sunR = 1.0, sunG = 0.985, sunB = 0.90;
             rr = blueR + (sunR - blueR) * wm;
